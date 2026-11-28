@@ -26,4 +26,9 @@ public abstract class WorldRendererSkyMixin {
             CustomSkyGeometryRenderer.render(viewMatrix, projectionMatrix, world);
         }
     }
+    @Inject(method = "close", at = @At("TAIL"))
+    private void blackclover$releaseCustomSkyBuffers(CallbackInfo ci) {
+        CustomSkyGeometryRenderer.release();
+    }
+
 }
