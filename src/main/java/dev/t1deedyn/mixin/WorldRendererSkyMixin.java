@@ -23,7 +23,7 @@ public abstract class WorldRendererSkyMixin {
                                                     Runnable fogCallback, CallbackInfo ci) {
         ClientWorld world = MinecraftClient.getInstance().world;
         if (world != null) {
-            CustomSkyGeometryRenderer.render(viewMatrix, projectionMatrix, world);
+            CustomSkyGeometryRenderer.render(viewMatrix, projectionMatrix, world, tickDelta);
         }
     }
     @Inject(method = "close", at = @At("TAIL"))
