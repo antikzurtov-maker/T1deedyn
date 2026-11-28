@@ -26,7 +26,8 @@ public abstract class WorldRendererCloudMixin {
         MinecraftClient client = MinecraftClient.getInstance();
         ClientWorld world = client.world;
         if (world == null) return;
-        if (CustomCloudRenderer.render(viewMatrix, projectionMatrix, world, tickDelta, cameraY)) {
+        if (CustomCloudRenderer.render(viewMatrix, projectionMatrix, world, tickDelta,
+                cameraX, cameraY, cameraZ)) {
             ci.cancel();
         }
     }

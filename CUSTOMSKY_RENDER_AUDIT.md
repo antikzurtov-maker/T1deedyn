@@ -1,40 +1,34 @@
 # CustomSky render audit (Minecraft 1.21.0)
 
 Audited branch: `feature/custom-sky-entity-animations`
-Audited revision: `fea263a5aa427a3d71f8dc92ab44b5abe47a01c1`
 
 ## Current implementation
 
-- `ClientWorldSkyMixin` customizes vanilla sky color, cloud tint and star brightness.\n- `WorldRendererCloudMixin` replaces Overworld vanilla cloud geometry while CustomSky is active; vanilla OFF is respected.\n- `CustomCloudRenderer` uses cached static meshes for FAST/FANCY modes and releases GPU buffers with WorldRenderer.
+- `ClientWorldSkyMixin` customizes vanilla sky color, cloud tint and star brightness.
+- `WorldRendererCloudMixin` replaces Overworld vanilla cloud geometry while CustomSky is active; vanilla OFF is respected.
+- `CustomCloudRenderer` now builds organic cloud banks from overlapping radial lobes with feathered transparent edges. FAST/FANCY meshes are deterministic, cached on the GPU and released with WorldRenderer.
+- Cloud sheet placement uses the renderClouds camera coordinates and vanilla Overworld cloud altitude Y=192.
 - `WorldRendererSkyMixin` adds cached star, galaxy and aurora geometry after vanilla sky rendering.
-- `WorldRendererCelestialTextureMixin` replaces only the vanilla sun and moon texture identifiers while retaining vanilla celestial geometry, rotation and moon-phase UV selection.
-- Geometry is uploaded to static GPU buffers and released from the WorldRenderer close hook.
-- The custom sky is restricted to the Overworld and the existing module toggle.
+- `WorldRendererCelestialTextureMixin` replaces sun and moon texture identifiers while retaining vanilla celestial geometry, rotation and moon-phase UV selection.
+- Clover moon can be disabled through the existing CustomSky setting.
 
 ## Celestial texture resources
 
-Added:
-- `assets/t1deedyn/textures/environment/custom_sun.png` (128x128 RGBA PNG): warm solar disc and restrained soft corona.
-- `assets/t1deedyn/textures/environment/custom_moon_phases.png` (128x64 RGBA PNG): 4x2 atlas with eight moon phases, matching the vanilla phase-grid layout.
+- `custom_eye_sun.png`: 64x64 RGBA eye/sun emblem with transparent corners and a warm corona.
+- `custom_clover_moon_phases.png`: 256x128 RGBA 4x2 atlas with eight clover-shaped lunar phases.
+- Both resources were regenerated as valid PNGs and verified with Pillow before packaging.
 
-The moon atlas preserves transparent pixels outside the lunar disc. Vanilla geometry and phase UV selection are intentionally retained to minimize renderer and mapping risk.
+## Cloud behavior
 
-## Clouds: current boundary
-
-Clouds now use a deterministic custom GPU mesh in the Overworld while CustomSky is enabled. FAST and FANCY use separate cached meshes; OFF remains respected. Weather tint is sampled from `ClientWorld.getCloudsColor(float)`. The custom cloud sheet is positioned at the vanilla Overworld cloud altitude (Y=192). Runtime verification of camera transforms, weather and mobile renderers is still required.
+- FAST and FANCY select separate cached mesh densities.
+- OFF cancels the custom draw and leaves vanilla's OFF behavior intact.
+- World cloud tint and rain fade are sampled at render tick.
+- No per-frame mesh construction or random generation occurs.
+- The cloud mesh uses rounded radial lobes and alpha-feathered outer rings rather than square cell quads.
 
 ## Validation status
 
-- Source/API review: performed against the pinned Minecraft 1.21.0 / Yarn build 9 target.
-- Texture dimensions and PNG encoding: generated and checked locally.
-- Gradle build after custom cloud implementation: pending.
-- In-game visual checks: pending.
-- GL4ES, MobileGlues and LTW compatibility: pending; cannot be inferred from compilation alone.
-
-## Remaining work
-
-1. Build and inspect the JAR to ensure both texture assets are packaged at the exact identifiers used by the mixin.
-2. Verify celestial texture appearance in all eight moon phases and day/night transitions in-game.
-3. Verify custom cloud transforms, weather behavior and FAST/FANCY/OFF in-game.
-4. Review sky render-state restoration and resource lifecycle on supported mobile renderers.
-5. Complete runtime testing and update this audit with actual observations, not assumptions.
+- API target remains Minecraft 1.21.0, Yarn 1.21+build.9, Java 21.
+- Texture dimensions, RGBA decoding and atlas dimensions checked locally.
+- GitHub Actions compilation and final JAR resource inspection are still required.
+- Runtime appearance, camera movement, weather transitions, all eight moon phases and Pojav renderers require in-game confirmation.

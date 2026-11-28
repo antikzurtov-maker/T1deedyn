@@ -1,5 +1,5 @@
 package dev.t1deedyn;
-
+ 
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Random;
 import net.minecraft.client.gl.VertexBuffer;
@@ -15,8 +15,9 @@ import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
 
 /**
- * Custom Overworld cloud sheet for Minecraft 1.21.0.
- * The mesh is deterministic and GPU-resident; only the view transform changes per frame.
+ * Organic cached cloud sheets for Minecraft 1.21.0.
+ * The cloud silhouettes are made from overlapping radial lobes with transparent
+ * outer rings, not isolated square tiles. Meshes are uploaded once per quality.
  */
 public final class CustomCloudRenderer {
     private static VertexBuffer fastClouds;
@@ -27,7 +28,7 @@ public final class CustomCloudRenderer {
     private CustomCloudRenderer() {}
 
     public static boolean render(Matrix4f view, Matrix4f projection, ClientWorld world,
-                                 float tickDelta, double cameraY) {
+                                 float tickDelta, double cameraX, double cameraY, double cameraZ) {
         if (!CustomSkyRenderer.shouldRenderClouds(world)) return false;
         var client = net.minecraft.client.MinecraftClient.getInstance();
         CloudRenderMode vanillaMode = client.options.getCloudRenderModeValue();
@@ -53,9 +54,12 @@ public final class CustomCloudRenderer {
         boolean fancy = vanillaMode == CloudRenderMode.FANCY;
         VertexBuffer mesh = fancy ? fancyClouds : fastClouds;
         double time = world.getTime() + tickDelta;
-        float driftX = (float) (Math.sin(time * 0.0007) * 1.8);
-        float driftZ = (float) (time * 0.00035 % 32.0);
-        CLOUD_VIEW.set(view).translate(0.0f, (float) (192.0 - cameraY), 0.0f)
+        float driftX = (float) (Math.sin(time * 0.00018) * 2.0);
+        float driftZ = (float) (time * 0.00012 % 32.0);
+
+        // Anchor the sheet at the camera's world position; the view matrix then
+        // keeps the cloud plane at the vanilla Overworld altitude.
+        CLOUD_VIEW.set(view).translate((float) cameraX, (float) (192.0 - cameraY), (float) cameraZ)
                 .translate(driftX, 0.0f, driftZ);
 
         RenderSystem.enableBlend();
@@ -87,39 +91,28 @@ public final class CustomCloudRenderer {
     private static VertexBuffer buildClouds(int quality, boolean fancy) {
         BufferBuilder builder = Tessellator.getInstance().begin(
                 VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
-        Random random = new Random(0xC10D5EEDL);
-        int cells = quality == 0 ? 12 : quality == 2 ? 24 : 18;
-        float step = 256.0f / cells;
-        float half = 128.0f;
-        for (int z = 0; z < cells; z++) {
-            for (int x = 0; x < cells; x++) {
-                float nx = (x + 0.5f) / cells;
-                float nz = (z + 0.5f) / cells;
-                float wave = (float) (Math.sin(nx * 17.0 + nz * 8.0) * 0.16
-                        + Math.cos(nz * 13.0 - nx * 5.0) * 0.12);
-                float noise = random.nextFloat();
-                float density = 0.47f + wave;
-                if (noise < density) continue;
-
-                float x0 = -half + x * step;
-                float z0 = -half + z * step;
-                float x1 = x0 + step * (0.88f + random.nextFloat() * 0.12f);
-                float z1 = z0 + step * (0.88f + random.nextFloat() * 0.12f);
-                float inset = fancy ? step * 0.13f : 0.0f;
-                int a = fancy ? 176 : 204;
-                quad(builder, x0, z0, x1, z1, 0.0f, 255, 255, 255, a);
-
-                if (fancy) {
-                    // Soft, offset upper lobes create a broken cloud silhouette instead of a tiled plane.
-                    float lobe = step * (0.20f + random.nextFloat() * 0.12f);
-                    quad(builder, x0 + inset, z0 + inset, x1 - inset, z1 - inset,
-                            -0.16f, 255, 255, 255, 78);
-                    if (random.nextBoolean()) {
-                        quad(builder, x0 + lobe, z0 + lobe, x1 - lobe * 0.35f, z1 - lobe * 0.35f,
-                                -0.28f, 255, 255, 255, 56);
-                    }
-                }
+        Random random = new Random(0xC10D5EEDL + (fancy ? 91 : 0));
+        int clusters = quality == 0 ? (fancy ? 22 : 12)
+                : quality == 2 ? (fancy ? 72 : 42) : (fancy ? 46 : 26);
+        float plane = 250.0f;
+        float half = plane * 0.5f;
+        for (int i = 0; i < clusters; i++) {
+            float cx = -half + random.nextFloat() * plane;
+            float cz = -half + random.nextFloat() * plane;
+            float baseRadius = (fancy ? 15.0f : 18.0f) + random.nextFloat() * (fancy ? 18.0f : 14.0f);
+            int lobes = fancy ? 5 + random.nextInt(4) : 3 + random.nextInt(3);
+            for (int lobe = 0; lobe < lobes; lobe++) {
+                double angle = (Math.PI * 2.0 * lobe / lobes) + random.nextDouble() * 0.8;
+                float distance = baseRadius * (0.18f + random.nextFloat() * 0.58f);
+                float x = cx + (float) Math.cos(angle) * distance;
+                float z = cz + (float) Math.sin(angle) * distance;
+                float rx = baseRadius * (0.48f + random.nextFloat() * 0.45f);
+                float rz = baseRadius * (0.35f + random.nextFloat() * 0.42f);
+                int opacity = fancy ? 112 : 138;
+                radialLobe(builder, x, z, rx, rz, random.nextFloat() * 0.16f, opacity, fancy);
             }
+            radialLobe(builder, cx, cz, baseRadius * 1.22f, baseRadius * 0.72f,
+                    0.0f, fancy ? 66 : 84, fancy);
         }
         VertexBuffer buffer = new VertexBuffer(VertexBuffer.Usage.STATIC);
         try (BuiltBuffer built = builder.end()) {
@@ -131,11 +124,39 @@ public final class CustomCloudRenderer {
         return buffer;
     }
 
-    private static void quad(BufferBuilder builder, float x0, float z0, float x1, float z1,
-                             float y, int red, int green, int blue, int alpha) {
-        builder.vertex(x0, y, z0).color(red, green, blue, alpha);
-        builder.vertex(x1, y, z0).color(red, green, blue, alpha);
-        builder.vertex(x1, y, z1).color(red, green, blue, alpha);
-        builder.vertex(x0, y, z1).color(red, green, blue, alpha);
+    /** Rounded lobe from concentric quad rings with a feathered transparent edge. */
+    private static void radialLobe(BufferBuilder builder, float cx, float cz,
+                                   float rx, float rz, float rotation, int opacity, boolean fancy) {
+        final int segments = fancy ? 18 : 12;
+        final float[] radii = {0.0f, 0.48f, 0.76f, 0.91f, 1.0f};
+        final int[] alphas = {opacity, opacity, (int) (opacity * 0.72f),
+                (int) (opacity * 0.28f), 0};
+        for (int ring = 0; ring < radii.length - 1; ring++) {
+            float inner = radii[ring];
+            float outer = radii[ring + 1];
+            int alpha = alphas[ring];
+            for (int s = 0; s < segments; s++) {
+                double a0 = rotation + Math.PI * 2.0 * s / segments;
+                double a1 = rotation + Math.PI * 2.0 * (s + 1) / segments;
+                float ix0 = cx + (float) Math.cos(a0) * rx * inner;
+                float iz0 = cz + (float) Math.sin(a0) * rz * inner;
+                float ix1 = cx + (float) Math.cos(a1) * rx * inner;
+                float iz1 = cz + (float) Math.sin(a1) * rz * inner;
+                float ox0 = cx + (float) Math.cos(a0) * rx * outer;
+                float oz0 = cz + (float) Math.sin(a0) * rz * outer;
+                float ox1 = cx + (float) Math.cos(a1) * rx * outer;
+                float oz1 = cz + (float) Math.sin(a1) * rz * outer;
+                quad(builder, ix0, iz0, ox0, oz0, ox1, oz1, ix1, iz1, alpha);
+            }
+        }
+    }
+
+    private static void quad(BufferBuilder builder,
+                             float x0, float z0, float x1, float z1,
+                             float x2, float z2, float x3, float z3, int alpha) {
+        builder.vertex(x0, 0.0f, z0).color(255, 255, 255, alpha);
+        builder.vertex(x1, 0.0f, z1).color(255, 255, 255, alpha);
+        builder.vertex(x2, 0.0f, z2).color(255, 255, 255, alpha);
+        builder.vertex(x3, 0.0f, z3).color(255, 255, 255, alpha);
     }
 }
