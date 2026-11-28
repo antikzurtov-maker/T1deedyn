@@ -80,6 +80,11 @@ public final class CustomSkyRenderer {
         return active(world) && ModConfig.skyMode >= 4;
     }
 
+    /** True only for the Overworld while the CustomSky module is enabled. */
+    public static boolean shouldUseCustomCelestialTextures(ClientWorld world) {
+        return active(world);
+    }
+
     public static int geometryMode() {
         return clamp(ModConfig.skyMode, 0, 10);
     }
