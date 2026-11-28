@@ -9,16 +9,16 @@ import net.minecraft.world.World;
  * It keeps vanilla geometry and render state intact for mobile renderer compatibility.
  */
 public final class CustomSkyRenderer {
-    private static final float[] SUNSET = {0.92f, 0.31f, 0.28f};
-    private static final float[] SUNRISE = {0.98f, 0.56f, 0.36f};
-    private static final float[] NIGHT = {0.025f, 0.035f, 0.12f};
-    private static final float[] STARRY = {0.035f, 0.045f, 0.14f};
-    private static final float[] GALAXY = {0.10f, 0.055f, 0.22f};
-    private static final float[] PURPLE = {0.25f, 0.10f, 0.48f};
-    private static final float[] BLOOD_MOON = {0.34f, 0.035f, 0.055f};
-    private static final float[] AURORA = {0.035f, 0.20f, 0.22f};
-    private static final float[] FANTASY = {0.28f, 0.09f, 0.39f};
-    private static final float[] DAY = {0.36f, 0.62f, 0.94f};
+    private static final float[] SUNSET = {1.00f, 0.22f, 0.16f};
+    private static final float[] SUNRISE = {1.00f, 0.43f, 0.24f};
+    private static final float[] NIGHT = {0.018f, 0.025f, 0.15f};
+    private static final float[] STARRY = {0.025f, 0.035f, 0.19f};
+    private static final float[] GALAXY = {0.14f, 0.035f, 0.30f};
+    private static final float[] PURPLE = {0.34f, 0.075f, 0.62f};
+    private static final float[] BLOOD_MOON = {0.46f, 0.018f, 0.045f};
+    private static final float[] AURORA = {0.018f, 0.28f, 0.30f};
+    private static final float[] FANTASY = {0.38f, 0.055f, 0.52f};
+    private static final float[] DAY = {0.28f, 0.58f, 1.00f};
     private static final float[] DEEP_NIGHT = {0.045f, 0.055f, 0.16f};
     private static final float[] DYNAMIC = new float[3];
     private static final float[] CUSTOM = new float[3];
@@ -56,7 +56,7 @@ public final class CustomSkyRenderer {
         if (!active(world) || ModConfig.skyMode == 0) return vanilla;
         float[] rgb = adjustColor(palette(clamp(ModConfig.skyMode, 0, 10), dayPhase(world)), (float) ModConfig.skyBrightness, (float) ModConfig.skySaturation);
         float rain = world.getRainGradient(tickDelta);
-        float amount = (float) (clamp(ModConfig.skyIntensity, 0.0, 1.0) * 0.24 * qualityFactor());
+        float amount = (float) (clamp(ModConfig.skyIntensity, 0.0, 1.0) * 0.30 * qualityFactor());
         float weatherDim = 1.0f - rain * 0.12f;
         return new Vec3d(
                 clamp(mix((float) vanilla.x, rgb[0], amount) * weatherDim, 0.0f, 1.0f),
@@ -137,6 +137,8 @@ public final class CustomSkyRenderer {
     }
 
     private static float[] adjustColor(float[] rgb, float brightness, float saturation) {
+        // A restrained master boost keeps presets vivid while preserving the user's slider range.
+        saturation = clamp(saturation * 1.18f, 0.0f, 2.0f);
         float luminance = rgb[0] * 0.2126f + rgb[1] * 0.7152f + rgb[2] * 0.0722f;
         ADJUSTED[0] = clamp((luminance + (rgb[0] - luminance) * saturation) * brightness, 0.0f, 1.0f);
         ADJUSTED[1] = clamp((luminance + (rgb[1] - luminance) * saturation) * brightness, 0.0f, 1.0f);
