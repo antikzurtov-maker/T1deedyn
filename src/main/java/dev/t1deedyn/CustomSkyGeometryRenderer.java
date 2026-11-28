@@ -18,7 +18,8 @@ import org.joml.Matrix4f;
 public final class CustomSkyGeometryRenderer {
     private static VertexBuffer stars;
     private static VertexBuffer galaxy;
-    private static VertexBuffer aurora;
+    private static final VertexBuffer[] auroraLayers = new VertexBuffer[3];
+    private static final Matrix4f AURORA_VIEW = new Matrix4f();
     private static int starsQuality = -1;
 
     private CustomSkyGeometryRenderer() {}
@@ -26,11 +27,13 @@ public final class CustomSkyGeometryRenderer {
     public static void release() {
         if (stars != null) { stars.close(); stars = null; }
         if (galaxy != null) { galaxy.close(); galaxy = null; }
-        if (aurora != null) { aurora.close(); aurora = null; }
+        for (int i = 0; i < auroraLayers.length; i++) {
+            if (auroraLayers[i] != null) { auroraLayers[i].close(); auroraLayers[i] = null; }
+        }
         starsQuality = -1;
     }
 
-    public static void render(Matrix4f viewMatrix, Matrix4f projectionMatrix, net.minecraft.client.world.ClientWorld world) {
+    public static void render(Matrix4f viewMatrix, Matrix4f projectionMatrix, net.minecraft.client.world.ClientWorld world, float tickDelta) {
         if (!CustomSkyRenderer.shouldRenderGeometry(world)) return;
 
         int mode = CustomSkyRenderer.geometryMode();
@@ -45,7 +48,7 @@ public final class CustomSkyGeometryRenderer {
         try {
             if (mode >= 4) drawStars(viewMatrix, projectionMatrix, opacity);
             if (mode == 5 || mode == 9 || mode == 10) drawGalaxy(viewMatrix, projectionMatrix, opacity);
-            if (mode == 8) drawAurora(viewMatrix, projectionMatrix, opacity);
+            if (mode == 8) drawAurora(viewMatrix, projectionMatrix, opacity, world.getTime() + tickDelta);
         } finally {
             VertexBuffer.unbind();
             RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
@@ -71,9 +74,23 @@ public final class CustomSkyGeometryRenderer {
         draw(galaxy, view, projection, 1.0f, 0.82f, 1.0f, opacity);
     }
 
-    private static void drawAurora(Matrix4f view, Matrix4f projection, float opacity) {
-        if (aurora == null || aurora.isClosed()) aurora = buildAurora();
-        draw(aurora, view, projection, 0.82f, 1.0f, 0.94f, opacity);
+    /**
+     * Three independent GPU-resident curtain layers. Their phase offsets and tiny
+     * time-based transforms create slow continuous motion without rebuilding buffers.
+     */
+    private static void drawAurora(Matrix4f view, Matrix4f projection, float opacity, float worldTime) {
+        for (int layer = 0; layer < auroraLayers.length; layer++) {
+            if (auroraLayers[layer] == null || auroraLayers[layer].isClosed()) {
+                auroraLayers[layer] = buildAuroraLayer(layer);
+            }
+            float phase = worldTime * (0.0016f + layer * 0.00045f) + layer * 2.17f;
+            float sway = (float) Math.sin(phase) * (0.0018f + layer * 0.00045f);
+            float drift = (float) Math.sin(phase * 0.63f + 1.4f) * 0.10f;
+            AURORA_VIEW.set(view).rotateY(sway).translate(drift, (float) Math.sin(phase * 0.42f) * 0.035f, 0.0f);
+            float layerAlpha = opacity * (0.78f - layer * 0.13f);
+            draw(auroraLayers[layer], AURORA_VIEW, projection,
+                    0.82f + layer * 0.05f, 1.0f, 0.94f + layer * 0.02f, layerAlpha);
+        }
     }
 
     private static void draw(VertexBuffer buffer, Matrix4f view, Matrix4f projection,
@@ -185,23 +202,30 @@ public final class CustomSkyGeometryRenderer {
         return upload(builder);
     }
 
-    private static VertexBuffer buildAurora() {
+    private static VertexBuffer buildAuroraLayer(int layer) {
         BufferBuilder builder = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
-        for (int band = 0; band < 4; band++) {
-            float width = 1.0f + band * 0.32f;
-            int red = band < 2 ? 44 : 72;
-            int green = 190 - band * 13;
-            int blue = 158 + band * 20;
-            for (int i = 0; i < 64; i++) {
-                float x0 = -78.0f + i * 2.45f;
-                float x1 = x0 + 2.5f;
-                float y0 = 27.0f + band * 1.8f + (float) Math.sin(x0 * (0.045f + band * 0.004f) + band) * 5.2f
-                        + (float) Math.sin(x0 * 0.11f) * 1.7f;
-                float y1 = 27.0f + band * 1.8f + (float) Math.sin(x1 * (0.045f + band * 0.004f) + band) * 5.2f
-                        + (float) Math.sin(x1 * 0.11f) * 1.7f;
-                quadGradient(builder, x0, y0 - width, x1, y1 + width, -93.0f,
-                        red, green, blue, 72 - band * 10, red + 35, Math.min(255, green + 28), blue, 26);
-            }
+        int segments = 72;
+        float width = 1.2f + layer * 0.48f;
+        float baseHeight = 25.0f + layer * 2.4f;
+        int red = layer == 0 ? 34 : layer == 1 ? 58 : 92;
+        int green = layer == 0 ? 218 : layer == 1 ? 188 : 150;
+        int blue = layer == 0 ? 154 : layer == 1 ? 218 : 246;
+        for (int i = 0; i < segments; i++) {
+            float x0 = -82.0f + i * (164.0f / segments);
+            float x1 = -82.0f + (i + 1) * (164.0f / segments);
+            float wave0 = (float) Math.sin(x0 * (0.035f + layer * 0.006f) + layer * 1.7f) * (5.8f + layer);
+            float wave1 = (float) Math.sin(x1 * (0.035f + layer * 0.006f) + layer * 1.7f) * (5.8f + layer);
+            float fine0 = (float) Math.sin(x0 * 0.12f + layer * 2.1f) * 1.35f;
+            float fine1 = (float) Math.sin(x1 * 0.12f + layer * 2.1f) * 1.35f;
+            float y0 = baseHeight + wave0 + fine0;
+            float y1 = baseHeight + wave1 + fine1;
+            // Bright central veil with feathered, low-alpha upper/lower edges.
+            quadGradient(builder, x0, y0 - width, x1, y1 + width, -93.0f - layer * 0.15f,
+                    red, green, blue, 18,
+                    Math.min(255, red + 30), Math.min(255, green + 30), Math.min(255, blue + 12), 86 - layer * 13);
+            quadGradient(builder, x0, y0 - width * 1.8f, x1, y1 + width * 1.8f, -93.0f - layer * 0.15f,
+                    red, green, blue, 3,
+                    red, green, blue, 22 - layer * 4);
         }
         return upload(builder);
     }
