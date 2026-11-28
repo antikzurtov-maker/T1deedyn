@@ -97,7 +97,7 @@ public final class BlackCloverScreen extends Screen {
         scrollOffset=clamp(scrollOffset,0,max);
         if(selectedFeature>=visibleFeatures.size())selectedFeature=-1;
     }
-    private void calculateRightContent(){rightContentHeight=selectedFeature>=0&&selectedFeature<visibleFeatures.size()&&visibleFeatures.get(selectedFeature).id()==19?500:420;}
+    private void calculateRightContent(){rightContentHeight=selectedFeature>=0&&selectedFeature<visibleFeatures.size()&&visibleFeatures.get(selectedFeature).id()==19?360:420;}
     private int shortText(String value,int maxWidth){
         return textRenderer.getWidth(value)<=maxWidth?textRenderer.getWidth(value):maxWidth;
     }
@@ -606,7 +606,7 @@ public final class BlackCloverScreen extends Screen {
                     }
                     if(inside(mx,my,rx,ry+357,rw,24)){ModConfig.showBounds=!ModConfig.showBounds;ModConfig.save();return true;}
                     if(inside(mx,my,rx,ry+389,rw,24)){shapeTest=!shapeTest;return true;}
-                }else if(inside(mx,my,rx+rw-42,ry+76,48,28)){CloverFeature f=visibleFeatures.get(selectedFeature);f.setEnabled(!f.enabled());return true;}
+                }else if(inside(mx,my,rx+rw-42,ry+(visibleFeatures.get(selectedFeature).id()==19?42:76),48,28)){CloverFeature f=visibleFeatures.get(selectedFeature);f.setEnabled(!f.enabled());return true;}
                 else if(selectedFeature>=0){
                     CloverFeature f=visibleFeatures.get(selectedFeature);
                     if(f.id()==17){
