@@ -222,6 +222,10 @@ public final class CustomSkyGeometryRenderer {
         vertex(builder, left, top, z, r2, g2, b2, a2);
     }
 
+    private static double clamp(double value, double min, double max) {
+        return Math.max(min, Math.min(max, value));
+    }
+
     private static void vertex(BufferBuilder builder, float x, float y, float z,
                                int red, int green, int blue, int alpha) {
         builder.vertex(x, y, z).color(red, green, blue, alpha);
