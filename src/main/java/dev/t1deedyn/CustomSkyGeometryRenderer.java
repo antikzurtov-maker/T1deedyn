@@ -19,8 +19,16 @@ public final class CustomSkyGeometryRenderer {
     private static VertexBuffer stars;
     private static VertexBuffer galaxy;
     private static VertexBuffer aurora;
+    private static int starsQuality = -1;
 
     private CustomSkyGeometryRenderer() {}
+
+    public static void release() {
+        if (stars != null) { stars.close(); stars = null; }
+        if (galaxy != null) { galaxy.close(); galaxy = null; }
+        if (aurora != null) { aurora.close(); aurora = null; }
+        starsQuality = -1;
+    }
 
     public static void render(Matrix4f viewMatrix, Matrix4f projectionMatrix, net.minecraft.client.world.ClientWorld world) {
         if (!CustomSkyRenderer.shouldRenderGeometry(world)) return;
@@ -49,8 +57,13 @@ public final class CustomSkyGeometryRenderer {
     }
 
     private static void drawStars(Matrix4f view, Matrix4f projection, float opacity) {
-        if (stars == null || stars.isClosed()) stars = buildStars();
-        draw(stars, view, projection, 0.72f, 0.82f, 1.0f, opacity);
+        int quality = Math.max(0, Math.min(2, ModConfig.skyQuality));
+        if (stars == null || stars.isClosed() || starsQuality != quality) {
+            if (stars != null && !stars.isClosed()) stars.close();
+            stars = buildStars(quality);
+            starsQuality = quality;
+        }
+        draw(stars, view, projection, 1.0f, 1.0f, 1.0f, opacity);
     }
 
     private static void drawGalaxy(Matrix4f view, Matrix4f projection, float opacity) {
@@ -70,22 +83,84 @@ public final class CustomSkyGeometryRenderer {
         buffer.draw(view, projection, GameRenderer.getPositionColorProgram());
     }
 
-    private static VertexBuffer buildStars() {
+    /**
+     * Deterministic celestial-sphere star field. Most stars are uniform; a minority
+     * are softly concentrated around a broad galactic band. No random work occurs per frame.
+     */
+    private static VertexBuffer buildStars(int quality) {
         BufferBuilder builder = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
         Random random = new Random(0x71DEED1L);
-        for (int i = 0; i < 220; i++) {
-            float x = random.nextFloat() * 148.0f - 74.0f;
-            float y = random.nextFloat() * 78.0f - 39.0f;
-            float size = 0.10f + random.nextFloat() * 0.22f;
-            int alpha = 125 + random.nextInt(131);
-            int tint = i % 7 == 0 ? 0xD9C8FFFF : 0xFFEAF5FF;
-            int a = (alpha * (tint >>> 24)) / 255;
-            int r = (tint >>> 16) & 255;
-            int g = (tint >>> 8) & 255;
-            int b = tint & 255;
-            quad(builder, x - size, y - size, x + size, y + size, -96.0f, r, g, b, a);
+        int count = quality == 0 ? 180 : quality == 2 ? 900 : 480;
+        for (int i = 0; i < count; i++) {
+            double y;
+            double angle;
+            if (random.nextFloat() < 0.34f) {
+                y = clamp(random.nextGaussian() * 0.20 + 0.08, -0.78, 0.78);
+                angle = random.nextDouble() * Math.PI * 2.0;
+            } else {
+                y = random.nextDouble() * 2.0 - 1.0;
+                angle = random.nextDouble() * Math.PI * 2.0;
+            }
+            double horizontal = Math.sqrt(Math.max(0.0, 1.0 - y * y));
+            float dx = (float) (horizontal * Math.cos(angle));
+            float dy = (float) y;
+            float dz = (float) (horizontal * Math.sin(angle));
+
+            float roll = random.nextFloat();
+            float size;
+            int red, green, blue, alpha;
+            if (roll < 0.68f) { // tiny, distant stars
+                size = 0.055f + random.nextFloat() * 0.035f;
+                red = 190 + random.nextInt(35); green = 205 + random.nextInt(35); blue = 225 + random.nextInt(30);
+                alpha = 100 + random.nextInt(75);
+            } else if (roll < 0.94f) { // normal stars
+                size = 0.09f + random.nextFloat() * 0.055f;
+                int palette = random.nextInt(5);
+                red = palette == 1 ? 255 : palette == 2 ? 185 : palette == 3 ? 220 : 225;
+                green = palette == 1 ? 232 : palette == 2 ? 215 : palette == 3 ? 190 : 235;
+                blue = palette == 1 ? 205 : palette == 2 ? 255 : palette == 3 ? 255 : 255;
+                alpha = 145 + random.nextInt(85);
+            } else { // rare bright stars
+                size = 0.16f + random.nextFloat() * 0.10f;
+                int palette = random.nextInt(4);
+                red = palette == 0 ? 255 : palette == 1 ? 190 : palette == 2 ? 220 : 245;
+                green = palette == 0 ? 244 : palette == 1 ? 220 : palette == 2 ? 205 : 230;
+                blue = palette == 0 ? 220 : palette == 1 ? 255 : palette == 2 ? 255 : 255;
+                alpha = 210 + random.nextInt(46);
+                // Two restrained halo layers around only the rare bright stars.
+                sphereQuad(builder, dx, dy, dz, 96.0f, size * 3.2f, red, green, blue, 16);
+                sphereQuad(builder, dx, dy, dz, 96.0f, size * 1.9f, red, green, blue, 30);
+            }
+            sphereQuad(builder, dx, dy, dz, 96.0f, size, red, green, blue, alpha);
         }
         return upload(builder);
+    }
+
+    private static void sphereQuad(BufferBuilder builder, float dx, float dy, float dz,
+                                   float radius, float size, int red, int green, int blue, int alpha) {
+        // Tangent basis keeps each tiny star patch aligned to the celestial sphere,
+        // rather than laying every star on one camera-facing XY plane.
+        float upX = 0.0f, upY = 1.0f, upZ = 0.0f;
+        float rightX = dy * upZ - dz * upY;
+        float rightY = dz * upX - dx * upZ;
+        float rightZ = dx * upY - dy * upX;
+        float length = (float) Math.sqrt(rightX * rightX + rightY * rightY + rightZ * rightZ);
+        if (length < 0.0001f) {
+            rightX = 1.0f; rightY = 0.0f; rightZ = 0.0f;
+            length = 1.0f;
+        }
+        rightX /= length; rightY /= length; rightZ /= length;
+        float tangentX = dy * rightZ - dz * rightY;
+        float tangentY = dz * rightX - dx * rightZ;
+        float tangentZ = dx * rightY - dy * rightX;
+
+        float cx = dx * radius, cy = dy * radius, cz = dz * radius;
+        float rx = rightX * size, ry = rightY * size, rz = rightZ * size;
+        float tx = tangentX * size, ty = tangentY * size, tz = tangentZ * size;
+        vertex(builder, cx - rx - tx, cy - ry - ty, cz - rz - tz, red, green, blue, alpha);
+        vertex(builder, cx + rx - tx, cy + ry - ty, cz + rz - tz, red, green, blue, alpha);
+        vertex(builder, cx + rx + tx, cy + ry + ty, cz + rz + tz, red, green, blue, alpha);
+        vertex(builder, cx - rx + tx, cy - ry + ty, cz - rz + tz, red, green, blue, alpha);
     }
 
     private static VertexBuffer buildGalaxy() {
