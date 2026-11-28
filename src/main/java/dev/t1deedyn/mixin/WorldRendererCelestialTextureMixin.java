@@ -2,6 +2,7 @@ package dev.t1deedyn.mixin;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.t1deedyn.CustomSkyRenderer;
+import dev.t1deedyn.ModConfig;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.world.ClientWorld;
@@ -23,6 +24,10 @@ public abstract class WorldRendererCelestialTextureMixin {
 
     private static final Identifier BLACKCLOVER_MOON =
             Identifier.of("t1deedyn", "textures/environment/custom_moon_phases.png");
+    private static final Identifier BLACKCLOVER_CLOVER_MOON =
+            Identifier.of("t1deedyn", "textures/environment/custom_clover_moon_phases.png");
+    private static final Identifier BLACKCLOVER_EYE_SUN =
+            Identifier.of("t1deedyn", "textures/environment/custom_eye_sun.png");
     private static final Identifier BLACKCLOVER_SUN =
             Identifier.of("t1deedyn", "textures/environment/custom_sun.png");
 
@@ -37,9 +42,9 @@ public abstract class WorldRendererCelestialTextureMixin {
         ClientWorld world = MinecraftClient.getInstance().world;
         if (CustomSkyRenderer.shouldUseCustomCelestialTextures(world)) {
             if (MOON_PHASES.equals(texture)) {
-                texture = BLACKCLOVER_MOON;
+                texture = ModConfig.skyCloverMoonEnabled ? BLACKCLOVER_CLOVER_MOON : BLACKCLOVER_MOON;
             } else if (SUN.equals(texture)) {
-                texture = BLACKCLOVER_SUN;
+                texture = BLACKCLOVER_EYE_SUN;
             }
         }
         RenderSystem.setShaderTexture(textureUnit, texture);

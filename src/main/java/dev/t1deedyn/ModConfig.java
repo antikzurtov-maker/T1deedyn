@@ -30,6 +30,7 @@ public final class ModConfig {
     public static double accentBrightness = 1.0;
     public static boolean skyVisual = true;
     public static boolean customSkyEnabled = false;
+    public static boolean skyCloverMoonEnabled = true;
     public static int skyMode = 1;
     public static int skyQuality = 1;
     public static double skyIntensity = 0.85;
@@ -113,6 +114,7 @@ public final class ModConfig {
             accentBrightness = clamp(number(j, "accentBrightness", 1.0), 0.1, 1.0);
             skyVisual = bool(j, "skyVisual", skyVisual);
             customSkyEnabled = bool(j, "customSkyEnabled", false);
+            skyCloverMoonEnabled = bool(j, "skyCloverMoonEnabled", true);
             skyMode = clampInt(integer(j, "skyMode", 1), 0, 10);
             skyQuality = clampInt(integer(j, "skyQuality", 1), 0, 2);
             skyIntensity = clamp(number(j, "skyIntensity", 0.85), 0.0, 1.0);
@@ -199,6 +201,7 @@ public final class ModConfig {
         j.addProperty("accentBrightness", accentBrightness);
         j.addProperty("skyVisual", skyVisual);
         j.addProperty("customSkyEnabled", customSkyEnabled);
+        j.addProperty("skyCloverMoonEnabled", skyCloverMoonEnabled);
         j.addProperty("skyMode", skyMode);
         j.addProperty("skyQuality", skyQuality);
         j.addProperty("skyIntensity", skyIntensity);
