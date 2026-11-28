@@ -64,7 +64,7 @@ public final class CloverFeature {
             case 16 -> ModConfig.autoPerformance = value;
             case 17 -> { Modules.FULLBRIGHT.setEnabled(value); ModConfig.fullbrightEnabled=value; }
             case 18 -> { Modules.ZOOM.setEnabled(value); ModConfig.zoomEnabled=value; }
-            case 19 -> { Modules.CUSTOM_SKY.setEnabled(value); ModConfig.customSkyEnabled=value; }
+            case 19 -> { if (value && ModConfig.skyMode == 0) ModConfig.skyMode = 1; Modules.CUSTOM_SKY.setEnabled(value); ModConfig.customSkyEnabled=value; }
             case 20 -> { Modules.ENTITY_ANIMATIONS.setEnabled(value); ModConfig.entityAnimationsEnabled=value; }
             default -> { return; }
         }
