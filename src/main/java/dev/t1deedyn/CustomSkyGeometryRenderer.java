@@ -4,6 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Random;
 import net.minecraft.client.gl.VertexBuffer;
 import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.client.render.BuiltBuffer;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormat;
@@ -153,9 +154,12 @@ public final class CustomSkyGeometryRenderer {
 
     private static VertexBuffer upload(BufferBuilder builder) {
         VertexBuffer buffer = new VertexBuffer(VertexBuffer.Usage.STATIC);
-        buffer.bind();
-        buffer.upload(builder.end());
-        VertexBuffer.unbind();
+        try (BuiltBuffer built = builder.end()) {
+            buffer.bind();
+            buffer.upload(built);
+        } finally {
+            VertexBuffer.unbind();
+        }
         return buffer;
     }
 }
