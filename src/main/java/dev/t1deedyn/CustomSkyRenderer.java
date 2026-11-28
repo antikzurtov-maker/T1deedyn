@@ -76,6 +76,18 @@ public final class CustomSkyRenderer {
         return clamp(vanilla * mix(1.0f, multiplier, amount), 0.0f, 1.0f);
     }
 
+    public static boolean shouldRenderGeometry(ClientWorld world) {
+        return active(world) && ModConfig.skyMode >= 4;
+    }
+
+    public static int geometryMode() {
+        return clamp(ModConfig.skyMode, 0, 10);
+    }
+
+    public static float geometryOpacity() {
+        return (float) clamp(ModConfig.skyIntensity, 0.0, 1.0) * qualityFactor();
+    }
+
     private static boolean active(ClientWorld world) {
         return ModConfig.customSkyEnabled
                 && world != null
