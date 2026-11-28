@@ -207,7 +207,8 @@ public final class CustomSkyGeometryRenderer {
             int blue = band % 3 == 0 ? 166 : band % 3 == 1 ? 208 : 236;
             for (int i = 0; i < segments; i++) {
                 float a0 = (float) (-Math.PI + (Math.PI * 2.0 * i) / segments);
-                float a1 = (float) (-Math.PI + (Math.PI * 2.0 * (i + 1)) / segments);
+                float a1 = i == segments - 1 ? (float) -Math.PI
+                        : (float) (-Math.PI + (Math.PI * 2.0 * (i + 1)) / segments);
                 float wave0 = (float) Math.sin(a0 * 2.1f + band * 1.7f) * 0.075f
                         + (float) Math.sin(a0 * 5.3f - band) * 0.022f;
                 float wave1 = (float) Math.sin(a1 * 2.1f + band * 1.7f) * 0.075f
@@ -225,7 +226,8 @@ public final class CustomSkyGeometryRenderer {
         // Narrow luminous core and broken dark dust lanes add depth to the nebula.
         for (int i = 0; i < segments; i++) {
             float a0 = (float) (-Math.PI + (Math.PI * 2.0 * i) / segments);
-            float a1 = (float) (-Math.PI + (Math.PI * 2.0 * (i + 1)) / segments);
+            float a1 = i == segments - 1 ? (float) -Math.PI
+                    : (float) (-Math.PI + (Math.PI * 2.0 * (i + 1)) / segments);
             float core0 = (float) Math.sin(a0 * 2.0f + 0.4f) * 0.035f;
             float core1 = (float) Math.sin(a1 * 2.0f + 0.4f) * 0.035f;
             sphericalGradientQuad(builder, a0, a1, core0 - 0.035f, core0 + 0.035f,
