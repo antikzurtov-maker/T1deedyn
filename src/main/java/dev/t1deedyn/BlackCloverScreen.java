@@ -554,7 +554,8 @@ public final class BlackCloverScreen extends Screen {
             if(inside(mx,my,px+10,y+102,pw-20,24)){Modules.CUSTOM_SKY.cycleQuality();return true;}
             if(inside(mx,my,px+10,y+152,pw-20,18)){compactSkySlider=true;compactSkySliderId=5;setCompactSkySlider(5,mx);return true;}
             if(inside(mx,my,px+10,y+192,pw-20,18)){compactSkySlider=true;compactSkySliderId=7;setCompactSkySlider(7,mx);return true;}
-            if(inside(mx,my,px+10,y+232,pw-20,18)){compactSkySlider=true;compactSkySliderId=8;setCompactSkySlider(8,mx);return true;}\n            if(inside(mx,my,px+pw-60,y+262,54,24)){ModConfig.skyCloverMoonEnabled=!ModConfig.skyCloverMoonEnabled;ModConfig.save();return true;}
+            if(inside(mx,my,px+10,y+232,pw-20,18)){compactSkySlider=true;compactSkySliderId=8;setCompactSkySlider(8,mx);return true;}
+            if(inside(mx,my,px+pw-60,y+262,54,24)){ModConfig.skyCloverMoonEnabled=!ModConfig.skyCloverMoonEnabled;ModConfig.save();return true;}
             return true;
         }
         if(button==0){
