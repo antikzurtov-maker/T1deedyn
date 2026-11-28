@@ -49,3 +49,16 @@ Audited revision: `a0a144f0b1cc182cfed2c4cd92f8f2a940979f49`
 ## Stage 1 status
 
 Source/resource map and critical risks documented. No claim of visual or runtime validation is made.
+
+
+## Stage 3 — Aurora 2.0 implementation (source status)
+
+Revision: `e6b4713fcdd46e446e00d4b009dbd91094efdd40`
+
+- Replaced the single static Aurora buffer with three independently cached GPU curtain layers.
+- Each layer has its own spatial wave profile, width, height offset, palette tint, alpha and phase offset.
+- Motion is derived deterministically from world time plus render tick interpolation; no per-frame random values are used.
+- Per-frame movement uses a reusable matrix scratch object and cached vertex buffers. No new geometry buffers are built during ordinary frames.
+- Buffers are released through the existing WorldRenderer close hook.
+
+Limitations not yet addressed: dedicated Aurora GUI controls/palettes, night-only fade, volumetric/noise-textured curtain detail and runtime validation on mobile renderers. The current implementation is a lightweight geometry-based animation, not a claim of photorealistic volumetric aurora.
