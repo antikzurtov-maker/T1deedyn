@@ -354,19 +354,6 @@ public final class BlackCloverScreen extends Screen {
                     drawToggle(c,33,vx+vw-42,cy+328,ModConfig.zoomSensitivity,false);
                     drawSettingLabel(c,"Плавная камера при зуме",vx,cy+355,vw);
                     drawToggle(c,34,vx+vw-42,cy+372,ModConfig.zoomSmoothCamera,false);
-                        }else if(feature.id()==19){
-                    drawSettingLabel(c,"Режим: "+CustomSkyRenderer.modeName(),vx,cy+166,vw);
-                    RoundedRect.border(c,vx,cy+184,vw,24,6,1,Theme.BORDER,Theme.CARD);
-                    drawCentered(c,"Сменить режим",vx+vw/2,cy+192,Theme.TEXT);
-                    drawSettingLabel(c,"Качество: "+(ModConfig.skyQuality==0?"LOW":ModConfig.skyQuality==1?"MEDIUM":"HIGH"),vx,cy+220,vw);
-                    RoundedRect.border(c,vx,cy+238,vw,24,6,1,Theme.BORDER,Theme.CARD);
-                    drawCentered(c,"Сменить качество",vx+vw/2,cy+246,Theme.TEXT);
-                    drawSettingLabel(c,"Интенсивность: "+(int)Math.round(ModConfig.skyIntensity*100)+"%",vx,cy+274,vw);
-                    drawSlider(c,vx+8,cy+288,vw-16,ModConfig.skyIntensity,0,1,5);
-                    drawSettingLabel(c,"Яркость: "+String.format(java.util.Locale.ROOT,"%.2fx",ModConfig.skyBrightness),vx,cy+310,vw);
-                    drawSlider(c,vx+8,cy+328,vw-16,(ModConfig.skyBrightness-0.5)/1.5,0,1,7);
-                    drawSettingLabel(c,"Насыщенность: "+(int)Math.round(ModConfig.skySaturation*100)+"%",vx,cy+350,vw);
-                    drawSlider(c,vx+8,cy+368,vw-16,ModConfig.skySaturation/2.0,0,1,8);
                 }else if(feature.id()==20){
                     drawSettingLabel(c,"Стиль: "+EntityAnimationsRenderer.modeName(),vx,cy+166,vw);
                     RoundedRect.border(c,vx,cy+184,vw,24,6,1,Theme.BORDER,Theme.CARD);
