@@ -279,7 +279,7 @@ public final class BlackCloverScreen extends Screen {
         CloverMark.draw(c,sx+9,sy+9,24,Theme.accentColor());
         drawText(c,general?"ОБЩИЕ НАСТРОЙКИ МЕНЮ":"НАСТРОЙКИ ФУНКЦИИ",sx+39,sy+17,Theme.accentColor(),sw-48);
         int vx=layout.settingsViewportX,vy=layout.settingsViewportY,vw=layout.settingsViewportWidth,vh=layout.settingsViewportHeight;
-        int total=general?390:(selectedFeature>=0&&selectedFeature<visibleFeatures.size()&&visibleFeatures.get(selectedFeature).id()==19?500:(selectedFeature>=0&&selectedFeature<visibleFeatures.size()&&(visibleFeatures.get(selectedFeature).id()==17||visibleFeatures.get(selectedFeature).id()==18||visibleFeatures.get(selectedFeature).id()==20)?420:196));
+        int total=general?390:(selectedFeature>=0&&selectedFeature<visibleFeatures.size()&&visibleFeatures.get(selectedFeature).id()==19?360:(selectedFeature>=0&&selectedFeature<visibleFeatures.size()&&(visibleFeatures.get(selectedFeature).id()==17||visibleFeatures.get(selectedFeature).id()==18||visibleFeatures.get(selectedFeature).id()==20)?420:196));
         c.enableScissor(vx,vy,vx+vw,vy+vh);
         try{
             int cy=vy-settingsScroll;
@@ -312,10 +312,28 @@ public final class BlackCloverScreen extends Screen {
                 CloverFeature feature=visibleFeatures.get(selectedFeature);
                 c.drawText(textRenderer,feature.name,vx,cy+2,Theme.TEXT,false);
                 drawText(c,feature.description,vx,cy+22,Theme.TEXT_DIM,vw);
-                drawSettingLabel(c,"Состояние",vx,cy+58,vw);
-                drawToggle(c,feature.id(),vx+vw-42,cy+76,feature.enabled(),false);
-                c.drawText(textRenderer,feature.enabled()?"Включено":"Выключено",vx,cy+105,feature.enabled()?Theme.accentColor():Theme.TEXT_DIM,false);
-                drawSettingLabel(c,"Дополнительные параметры",vx,cy+143,vw);
+                if(feature.id()==19){
+                    drawSettingLabel(c,"Состояние",vx,cy+48,vw);
+                    drawToggle(c,feature.id(),vx+vw-42,cy+42,feature.enabled(),false);
+                    c.drawText(textRenderer,feature.enabled()?"Включено":"Выключено",vx,cy+70,feature.enabled()?Theme.accentColor():Theme.TEXT_DIM,false);
+                    drawSettingLabel(c,"Режим: "+CustomSkyRenderer.modeName(),vx,cy+88,vw);
+                    RoundedRect.border(c,vx,cy+106,vw,24,6,1,Theme.BORDER,Theme.CARD);
+                    drawCentered(c,"Сменить режим",vx+vw/2,cy+114,Theme.TEXT);
+                    drawSettingLabel(c,"Качество: "+(ModConfig.skyQuality==0?"LOW":ModConfig.skyQuality==1?"MEDIUM":"HIGH"),vx,cy+142,vw);
+                    RoundedRect.border(c,vx,cy+160,vw,24,6,1,Theme.BORDER,Theme.CARD);
+                    drawCentered(c,"Сменить качество",vx+vw/2,cy+168,Theme.TEXT);
+                    drawSettingLabel(c,"Интенсивность: "+(int)Math.round(ModConfig.skyIntensity*100)+"%",vx,cy+196,vw);
+                    drawSlider(c,vx+8,cy+210,vw-16,ModConfig.skyIntensity,0,1,5);
+                    drawSettingLabel(c,"Яркость: "+String.format(java.util.Locale.ROOT,"%.2fx",ModConfig.skyBrightness),vx,cy+232,vw);
+                    drawSlider(c,vx+8,cy+246,vw-16,(ModConfig.skyBrightness-0.5)/1.5,0,1,7);
+                    drawSettingLabel(c,"Насыщенность: "+(int)Math.round(ModConfig.skySaturation*100)+"%",vx,cy+268,vw);
+                    drawSlider(c,vx+8,cy+282,vw-16,ModConfig.skySaturation/2.0,0,1,8);
+                }else{
+                    drawSettingLabel(c,"Состояние",vx,cy+58,vw);
+                    drawToggle(c,feature.id(),vx+vw-42,cy+76,feature.enabled(),false);
+                    c.drawText(textRenderer,feature.enabled()?"Включено":"Выключено",vx,cy+105,feature.enabled()?Theme.accentColor():Theme.TEXT_DIM,false);
+                    drawSettingLabel(c,"Дополнительные параметры",vx,cy+143,vw);
+                }
                 if(feature.id()==17){
                     drawSettingLabel(c,"Режим: "+(ModConfig.fullbrightMode==0?"Ночное зрение":"Максимальная яркость"),vx,cy+166,vw);
                     drawSettingLabel(c,"Яркость: "+ModConfig.fullbrightBrightness+"%",vx,cy+190,vw);
@@ -604,11 +622,11 @@ public final class BlackCloverScreen extends Screen {
                         if(inside(mx,my,rx+rw-46,ry+328,48,28)){ModConfig.zoomSensitivity=!ModConfig.zoomSensitivity;ModConfig.save();return true;}
                         if(inside(mx,my,rx+rw-46,ry+372,48,28)){ModConfig.zoomSmoothCamera=!ModConfig.zoomSmoothCamera;ModConfig.save();return true;}
                                   }else if(f.id()==19){
-                        if(inside(mx,my,rx,ry+184,rw,24)){Modules.CUSTOM_SKY.cycleMode();return true;}
-                        if(inside(mx,my,rx,ry+238,rw,24)){Modules.CUSTOM_SKY.cycleQuality();return true;}
-                        if(inside(mx,my,rx+8,ry+288,rw-16,16)){draggingSlider=5;setSliderValue(5,mx);return true;}
-                        if(inside(mx,my,rx+8,ry+328,rw-16,16)){draggingSlider=7;setSliderValue(7,mx);return true;}
-                        if(inside(mx,my,rx+8,ry+368,rw-16,16)){draggingSlider=8;setSliderValue(8,mx);return true;}
+                        if(inside(mx,my,rx,ry+106,rw,24)){Modules.CUSTOM_SKY.cycleMode();return true;}
+                        if(inside(mx,my,rx,ry+160,rw,24)){Modules.CUSTOM_SKY.cycleQuality();return true;}
+                        if(inside(mx,my,rx+8,ry+210,rw-16,16)){draggingSlider=5;setSliderValue(5,mx);return true;}
+                        if(inside(mx,my,rx+8,ry+246,rw-16,16)){draggingSlider=7;setSliderValue(7,mx);return true;}
+                        if(inside(mx,my,rx+8,ry+282,rw-16,16)){draggingSlider=8;setSliderValue(8,mx);return true;}
                     }else if(f.id()==20){
                         if(inside(mx,my,rx,ry+184,rw,24)){Modules.ENTITY_ANIMATIONS.cycleMode();return true;}
                         if(inside(mx,my,rx+8,ry+238,rw-16,16)){draggingSlider=6;setSliderValue(6,mx);return true;}
