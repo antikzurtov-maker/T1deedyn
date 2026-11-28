@@ -62,3 +62,16 @@ Revision: `e6b4713fcdd46e446e00d4b009dbd91094efdd40`
 - Buffers are released through the existing WorldRenderer close hook.
 
 Limitations not yet addressed: dedicated Aurora GUI controls/palettes, night-only fade, volumetric/noise-textured curtain detail and runtime validation on mobile renderers. The current implementation is a lightweight geometry-based animation, not a claim of photorealistic volumetric aurora.
+
+
+## Stage 4 — Galaxy / Nebula 2.0 implementation (source status)
+
+Revision: `54315272cb5ab86fc58472ef32dd5be0f14b3db8`
+
+- Replaced the former flat three-row galaxy strip with a curved celestial-sphere layer at a fixed sky radius.
+- Added multiple deterministic nebula haze bands, a narrow brighter core, broken dark dust lanes and bounded star concentrations along curved arms.
+- Geometry density follows the existing LOW / MEDIUM / HIGH sky quality setting.
+- Galaxy geometry remains GPU-cached and is rebuilt only when missing, closed or when quality changes; old buffers are closed before replacement.
+- No shader files, textures, mandatory post-processing or per-frame geometry generation were added.
+
+Validation limits: this is procedural position-color geometry with alpha gradients, not a volumetric/noise-textured nebula. Gradle compilation and source review are required next; visual appearance and compatibility with GL4ES, MobileGlues and LTW still require in-game testing.
