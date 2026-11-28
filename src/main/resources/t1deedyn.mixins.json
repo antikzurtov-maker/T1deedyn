@@ -9,7 +9,10 @@
     "MouseMixin",
     "ClientWorldSkyMixin",
     "WorldRendererSkyMixin",
+    "WorldRendererCelestialTextureMixin",
     "PlayerEntityAnimationsMixin"
   ],
-  "injectors": { "defaultRequire": 1 }
+  "injectors": {
+    "defaultRequire": 1
+  }
 }
