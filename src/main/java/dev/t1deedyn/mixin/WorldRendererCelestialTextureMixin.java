@@ -34,6 +34,8 @@ public abstract class WorldRendererCelestialTextureMixin {
     };
     private static final Identifier BLACKCLOVER_EYE_SUN =
             Identifier.of("t1deedyn", "textures/environment/custom_eye_sun.png");
+    private static final Identifier BLACKCLOVER_EYE_MOON =
+            Identifier.of("t1deedyn", "textures/environment/custom_eye_moon_phases.png");
     private static final Identifier BLACKCLOVER_SUN =
             Identifier.of("t1deedyn", "textures/environment/custom_sun.png");
 
@@ -50,7 +52,7 @@ public abstract class WorldRendererCelestialTextureMixin {
             if (MOON_PHASES.equals(texture)) {
                 texture = switch (ModConfig.skyMoonStyle) {
                     case 1 -> BLACKCLOVER_CLOVER_MOONS[Math.max(0, Math.min(5, ModConfig.skyCloverColor))];
-                    case 2 -> BLACKCLOVER_EYE_SUN;
+                    case 2 -> BLACKCLOVER_EYE_MOON;
                     default -> BLACKCLOVER_MOON;
                 };
             } else if (SUN.equals(texture)) {
