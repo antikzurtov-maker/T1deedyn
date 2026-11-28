@@ -21,6 +21,7 @@ public final class CustomSkyGeometryRenderer {
     private static final VertexBuffer[] auroraLayers = new VertexBuffer[3];
     private static final Matrix4f AURORA_VIEW = new Matrix4f();
     private static int starsQuality = -1;
+    private static int galaxyQuality = -1;
 
     private CustomSkyGeometryRenderer() {}
 
@@ -31,6 +32,7 @@ public final class CustomSkyGeometryRenderer {
             if (auroraLayers[i] != null) { auroraLayers[i].close(); auroraLayers[i] = null; }
         }
         starsQuality = -1;
+        galaxyQuality = -1;
     }
 
     public static void render(Matrix4f viewMatrix, Matrix4f projectionMatrix, net.minecraft.client.world.ClientWorld world, float tickDelta) {
@@ -70,7 +72,12 @@ public final class CustomSkyGeometryRenderer {
     }
 
     private static void drawGalaxy(Matrix4f view, Matrix4f projection, float opacity) {
-        if (galaxy == null || galaxy.isClosed()) galaxy = buildGalaxy();
+        int quality = Math.max(0, Math.min(2, ModConfig.skyQuality));
+        if (galaxy == null || galaxy.isClosed() || galaxyQuality != quality) {
+            if (galaxy != null && !galaxy.isClosed()) galaxy.close();
+            galaxy = buildGalaxy(quality);
+            galaxyQuality = quality;
+        }
         draw(galaxy, view, projection, 1.0f, 0.82f, 1.0f, opacity);
     }
 
@@ -180,26 +187,100 @@ public final class CustomSkyGeometryRenderer {
         vertex(builder, cx - rx + tx, cy - ry + ty, cz - rz + tz, red, green, blue, alpha);
     }
 
-    private static VertexBuffer buildGalaxy() {
+    /**
+     * Curved galaxy shell: broad nebula haze, a brighter galactic core, dark dust
+     * lanes and deterministic star clusters. All vertices are baked once per quality.
+     */
+    private static VertexBuffer buildGalaxy(int quality) {
         BufferBuilder builder = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
-        for (int layer = 0; layer < 3; layer++) {
-            float width = 4.8f - layer * 1.35f;
-            int red = layer == 0 ? 88 : layer == 1 ? 142 : 196;
-            int green = layer == 0 ? 54 : layer == 1 ? 74 : 112;
-            int blue = layer == 0 ? 184 : layer == 1 ? 226 : 255;
-            for (int i = 0; i < 64; i++) {
-                float x0 = -78.0f + i * 2.45f;
-                float x1 = x0 + 2.5f;
-                float y0 = (float) Math.sin((x0 + layer * 7.0f) * 0.035f) * 10.0f
-                        + (float) Math.sin(x0 * 0.082f) * 3.0f + layer * 1.1f;
-                float y1 = (float) Math.sin((x1 + layer * 7.0f) * 0.035f) * 10.0f
-                        + (float) Math.sin(x1 * 0.082f) * 3.0f + layer * 1.1f;
-                int alpha = (int) (layer == 0 ? 28 : layer == 1 ? 48 : 66);
-                quadGradient(builder, x0, y0 - width, x1, y1 + width, -94.0f,
-                        red, green, blue, alpha, red + 24, green + 16, Math.min(255, blue + 20), alpha / 2);
+        Random random = new Random(0x6A1A7EEDL);
+        int segments = quality == 0 ? 72 : quality == 2 ? 168 : 112;
+        int bands = quality == 0 ? 3 : quality == 2 ? 6 : 4;
+        float radius = 94.0f;
+
+        // Wide, feathered nebula clouds following a curved galactic plane.
+        for (int band = 0; band < bands; band++) {
+            float bandOffset = (band - (bands - 1) * 0.5f) * 0.035f;
+            float bandWidth = quality == 0 ? 0.105f : 0.14f;
+            int red = band % 3 == 0 ? 74 : band % 3 == 1 ? 112 : 150;
+            int green = band % 3 == 0 ? 48 : band % 3 == 1 ? 62 : 88;
+            int blue = band % 3 == 0 ? 166 : band % 3 == 1 ? 208 : 236;
+            for (int i = 0; i < segments; i++) {
+                float a0 = (float) (-Math.PI + (Math.PI * 2.0 * i) / segments);
+                float a1 = (float) (-Math.PI + (Math.PI * 2.0 * (i + 1)) / segments);
+                float wave0 = (float) Math.sin(a0 * 2.1f + band * 1.7f) * 0.075f
+                        + (float) Math.sin(a0 * 5.3f - band) * 0.022f;
+                float wave1 = (float) Math.sin(a1 * 2.1f + band * 1.7f) * 0.075f
+                        + (float) Math.sin(a1 * 5.3f - band) * 0.022f;
+                float low0 = bandOffset + wave0 - bandWidth;
+                float high0 = bandOffset + wave0 + bandWidth;
+                float low1 = bandOffset + wave1 - bandWidth;
+                float high1 = bandOffset + wave1 + bandWidth;
+                int alpha = quality == 0 ? 18 : 25;
+                sphericalGradientQuad(builder, a0, a1, low0, high0, low1, high1, radius,
+                        red, green, blue, 0, red + 24, green + 22, Math.min(255, blue + 18), alpha);
             }
         }
+
+        // Narrow luminous core and broken dark dust lanes add depth to the nebula.
+        for (int i = 0; i < segments; i++) {
+            float a0 = (float) (-Math.PI + (Math.PI * 2.0 * i) / segments);
+            float a1 = (float) (-Math.PI + (Math.PI * 2.0 * (i + 1)) / segments);
+            float core0 = (float) Math.sin(a0 * 2.0f + 0.4f) * 0.035f;
+            float core1 = (float) Math.sin(a1 * 2.0f + 0.4f) * 0.035f;
+            sphericalGradientQuad(builder, a0, a1, core0 - 0.035f, core0 + 0.035f,
+                    core1 - 0.035f, core1 + 0.035f, radius - 0.18f,
+                    154, 112, 224, 0, 196, 164, 255, quality == 0 ? 32 : 46);
+            if (i % 5 != 0 && i % 7 != 0) {
+                float dust = (float) Math.sin(a0 * 2.0f + 0.4f) * 0.008f;
+                sphericalGradientQuad(builder, a0, a1, dust - 0.010f, dust + 0.010f,
+                        dust - 0.010f, dust + 0.010f, radius - 0.12f,
+                        10, 8, 28, 0, 14, 10, 34, 62);
+            }
+        }
+
+        // Dense but bounded star concentrations along two curved spiral arms.
+        int clusterStars = quality == 0 ? 90 : quality == 2 ? 320 : 180;
+        for (int i = 0; i < clusterStars; i++) {
+            float arm = (i & 1) == 0 ? 1.0f : -1.0f;
+            float angle = (float) (random.nextDouble() * Math.PI * 2.0 - Math.PI);
+            float spiral = (float) Math.sin(angle * 1.65f + arm * 1.2f) * 0.12f;
+            float latitude = spiral + (float) (random.nextGaussian() * 0.045);
+            float longitude = angle + (float) (random.nextGaussian() * 0.055);
+            float size = 0.035f + random.nextFloat() * (quality == 2 ? 0.045f : 0.032f);
+            int alpha = 90 + random.nextInt(130);
+            int tint = random.nextInt(4);
+            int red = tint == 0 ? 190 : tint == 1 ? 220 : 236;
+            int green = tint == 2 ? 190 : 210 + random.nextInt(36);
+            int blue = tint == 1 ? 255 : 230 + random.nextInt(26);
+            float[] direction = celestialDirection(longitude, latitude);
+            sphereQuad(builder, direction[0], direction[1], direction[2], radius - 0.35f,
+                    size, red, green, blue, alpha);
+        }
         return upload(builder);
+    }
+
+    private static void sphericalGradientQuad(BufferBuilder builder, float angle0, float angle1,
+                                               float low0, float high0, float low1, float high1,
+                                               float radius, int r1, int g1, int b1, int a1,
+                                               int r2, int g2, int b2, int a2) {
+        float[] p0 = celestialDirection(angle0, low0);
+        float[] p1 = celestialDirection(angle1, low1);
+        float[] p2 = celestialDirection(angle1, high1);
+        float[] p3 = celestialDirection(angle0, high0);
+        vertex(builder, p0[0] * radius, p0[1] * radius, p0[2] * radius, r1, g1, b1, a1);
+        vertex(builder, p1[0] * radius, p1[1] * radius, p1[2] * radius, r1, g1, b1, a1);
+        vertex(builder, p2[0] * radius, p2[1] * radius, p2[2] * radius, r2, g2, b2, a2);
+        vertex(builder, p3[0] * radius, p3[1] * radius, p3[2] * radius, r2, g2, b2, a2);
+    }
+
+    private static float[] celestialDirection(float longitude, float latitude) {
+        float cosLatitude = (float) Math.cos(latitude);
+        return new float[] {
+                cosLatitude * (float) Math.sin(longitude),
+                (float) Math.sin(latitude),
+                -cosLatitude * (float) Math.cos(longitude)
+        };
     }
 
     private static VertexBuffer buildAuroraLayer(int layer) {
