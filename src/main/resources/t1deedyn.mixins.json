@@ -8,7 +8,8 @@
     "GameRendererMixin",
     "MouseMixin",
     "ClientWorldSkyMixin",
-    "WorldRendererSkyMixin",\n    "WorldRendererCloudMixin",
+    "WorldRendererSkyMixin",
+    "WorldRendererCloudMixin",
     "WorldRendererCelestialTextureMixin",
     "PlayerEntityAnimationsMixin"
   ],
