@@ -76,7 +76,7 @@ public final class CustomSkyRenderer {
         return clamp(vanilla * mix(1.0f, multiplier, amount), 0.0f, 1.0f);
     }
 
-    public static boolean shouldRenderGeometry(ClientWorld world) {
+    public static boolean shouldRenderClouds(ClientWorld world) {\n        return active(world) && ModConfig.skyMode != 0;\n    }\n\n    public static boolean shouldRenderGeometry(ClientWorld world) {
         return active(world) && ModConfig.skyMode >= 4;
     }
 
