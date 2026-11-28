@@ -10,7 +10,7 @@ import java.nio.file.Path;
 
 public final class ModConfig {
     public static final String BUILD_VERSION = "0.4.0";
-    private static final int CONFIG_VERSION = 11;
+    private static final int CONFIG_VERSION = 12;
     private static final Path FILE = Path.of("config", "t1deedyn.json");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
@@ -31,6 +31,9 @@ public final class ModConfig {
     public static boolean skyVisual = true;
     public static boolean customSkyEnabled = false;
     public static boolean skyCloverMoonEnabled = true;
+    public static int skyMoonStyle = 1;
+    public static int skySunStyle = 1;
+    public static int skyCloverColor = 0;
     public static int skyMode = 1;
     public static int skyQuality = 1;
     public static double skyIntensity = 0.85;
@@ -115,6 +118,9 @@ public final class ModConfig {
             skyVisual = bool(j, "skyVisual", skyVisual);
             customSkyEnabled = bool(j, "customSkyEnabled", false);
             skyCloverMoonEnabled = bool(j, "skyCloverMoonEnabled", true);
+            skyMoonStyle = clampInt(integer(j, "skyMoonStyle", skyCloverMoonEnabled ? 1 : 0), 0, 2);
+            skySunStyle = clampInt(integer(j, "skySunStyle", 1), 0, 1);
+            skyCloverColor = clampInt(integer(j, "skyCloverColor", 0), 0, 5);
             skyMode = clampInt(integer(j, "skyMode", 1), 0, 10);
             skyQuality = clampInt(integer(j, "skyQuality", 1), 0, 2);
             skyIntensity = clamp(number(j, "skyIntensity", 0.85), 0.0, 1.0);
@@ -202,6 +208,9 @@ public final class ModConfig {
         j.addProperty("skyVisual", skyVisual);
         j.addProperty("customSkyEnabled", customSkyEnabled);
         j.addProperty("skyCloverMoonEnabled", skyCloverMoonEnabled);
+        j.addProperty("skyMoonStyle", skyMoonStyle);
+        j.addProperty("skySunStyle", skySunStyle);
+        j.addProperty("skyCloverColor", skyCloverColor);
         j.addProperty("skyMode", skyMode);
         j.addProperty("skyQuality", skyQuality);
         j.addProperty("skyIntensity", skyIntensity);

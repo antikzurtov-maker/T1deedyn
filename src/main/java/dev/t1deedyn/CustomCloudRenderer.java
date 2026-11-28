@@ -43,13 +43,14 @@ public final class CustomCloudRenderer {
             builtQuality = quality;
         }
 
-        Vec3d color = world.getCloudsColor(tickDelta);
+        Vec3d vanillaCloud = world.getCloudsColor(tickDelta);
+        Vec3d paletteTint = CustomSkyRenderer.cloudColor(world, tickDelta, vanillaCloud);
+        float red = (float) Math.max(0.0, Math.min(1.0, 0.84 + paletteTint.x * 0.16));
+        float green = (float) Math.max(0.0, Math.min(1.0, 0.84 + paletteTint.y * 0.16));
+        float blue = (float) Math.max(0.0, Math.min(1.0, 0.84 + paletteTint.z * 0.16));
         float rain = world.getRainGradient(tickDelta);
-        float alpha = (float) Math.max(0.18, Math.min(1.0, ModConfig.skyIntensity));
-        alpha *= 1.0f - rain * 0.34f;
-        float red = (float) Math.max(0.0, Math.min(1.0, color.x));
-        float green = (float) Math.max(0.0, Math.min(1.0, color.y));
-        float blue = (float) Math.max(0.0, Math.min(1.0, color.z));
+        float alpha = (float) (0.88 + 0.12 * Math.max(0.0, Math.min(1.0, ModConfig.skyIntensity)));
+        alpha *= 1.0f - rain * 0.18f;
 
         boolean fancy = vanillaMode == CloudRenderMode.FANCY;
         VertexBuffer mesh = fancy ? fancyClouds : fastClouds;
@@ -92,9 +93,9 @@ public final class CustomCloudRenderer {
         BufferBuilder builder = Tessellator.getInstance().begin(
                 VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
         Random random = new Random(0xC10D5EEDL + (fancy ? 91 : 0));
-        int clusters = quality == 0 ? (fancy ? 22 : 12)
-                : quality == 2 ? (fancy ? 72 : 42) : (fancy ? 46 : 26);
-        float plane = 250.0f;
+        int clusters = quality == 0 ? (fancy ? 16 : 10)
+                : quality == 2 ? (fancy ? 48 : 32) : (fancy ? 30 : 20);
+        float plane = 360.0f;
         float half = plane * 0.5f;
         for (int i = 0; i < clusters; i++) {
             float cx = -half + random.nextFloat() * plane;
@@ -108,11 +109,11 @@ public final class CustomCloudRenderer {
                 float z = cz + (float) Math.sin(angle) * distance;
                 float rx = baseRadius * (0.48f + random.nextFloat() * 0.45f);
                 float rz = baseRadius * (0.35f + random.nextFloat() * 0.42f);
-                int opacity = fancy ? 112 : 138;
+                int opacity = fancy ? 224 : 210;
                 radialLobe(builder, x, z, rx, rz, random.nextFloat() * 0.16f, opacity, fancy);
             }
             radialLobe(builder, cx, cz, baseRadius * 1.22f, baseRadius * 0.72f,
-                    0.0f, fancy ? 66 : 84, fancy);
+                    0.0f, fancy ? 174 : 156, fancy);
         }
         VertexBuffer buffer = new VertexBuffer(VertexBuffer.Usage.STATIC);
         try (BuiltBuffer built = builder.end()) {
@@ -128,9 +129,9 @@ public final class CustomCloudRenderer {
     private static void radialLobe(BufferBuilder builder, float cx, float cz,
                                    float rx, float rz, float rotation, int opacity, boolean fancy) {
         final int segments = fancy ? 18 : 12;
-        final float[] radii = {0.0f, 0.48f, 0.76f, 0.91f, 1.0f};
-        final int[] alphas = {opacity, opacity, (int) (opacity * 0.72f),
-                (int) (opacity * 0.28f), 0};
+        final float[] radii = {0.0f, 0.54f, 0.78f, 0.93f, 1.0f};
+        final int[] alphas = {opacity, (int) (opacity * 0.96f), (int) (opacity * 0.70f),
+                (int) (opacity * 0.24f), 0};
         for (int ring = 0; ring < radii.length - 1; ring++) {
             float inner = radii[ring];
             float outer = radii[ring + 1];

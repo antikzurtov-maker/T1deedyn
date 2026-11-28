@@ -279,7 +279,7 @@ public final class BlackCloverScreen extends Screen {
         CloverMark.draw(c,sx+9,sy+9,24,Theme.accentColor());
         drawText(c,general?"ОБЩИЕ НАСТРОЙКИ МЕНЮ":"НАСТРОЙКИ ФУНКЦИИ",sx+39,sy+17,Theme.accentColor(),sw-48);
         int vx=layout.settingsViewportX,vy=layout.settingsViewportY,vw=layout.settingsViewportWidth,vh=layout.settingsViewportHeight;
-        int total=general?390:(selectedFeature>=0&&selectedFeature<visibleFeatures.size()&&visibleFeatures.get(selectedFeature).id()==19?400:(selectedFeature>=0&&selectedFeature<visibleFeatures.size()&&(visibleFeatures.get(selectedFeature).id()==17||visibleFeatures.get(selectedFeature).id()==18||visibleFeatures.get(selectedFeature).id()==20)?420:196));
+        int total=general?390:(selectedFeature>=0&&selectedFeature<visibleFeatures.size()&&visibleFeatures.get(selectedFeature).id()==19?500:(selectedFeature>=0&&selectedFeature<visibleFeatures.size()&&(visibleFeatures.get(selectedFeature).id()==17||visibleFeatures.get(selectedFeature).id()==18||visibleFeatures.get(selectedFeature).id()==20)?420:196));
         c.enableScissor(vx,vy,vx+vw,vy+vh);
         try{
             int cy=vy-settingsScroll;
@@ -328,8 +328,16 @@ public final class BlackCloverScreen extends Screen {
                     drawSlider(c,vx+8,cy+246,vw-16,(ModConfig.skyBrightness-0.5)/1.5,0,1,7);
                     drawSettingLabel(c,"Насыщенность: "+(int)Math.round(ModConfig.skySaturation*100)+"%",vx,cy+268,vw);
                     drawSlider(c,vx+8,cy+282,vw-16,ModConfig.skySaturation/2.0,0,1,8);
-                    drawSettingLabel(c,"Луна-клевер с логотипа",vx,cy+304,vw);
-                    drawToggle(c,35,vx+vw-42,cy+312,ModConfig.skyCloverMoonEnabled,false);
+                    drawSettingLabel(c,"Луна: "+(ModConfig.skyMoonStyle==0?"Обычная":ModConfig.skyMoonStyle==1?"Клевер":"Глаз"),vx,cy+304,vw);
+                    RoundedRect.border(c,vx,cy+322,vw,24,6,1,Theme.BORDER,Theme.CARD);
+                    drawCentered(c,"Сменить луну",vx+vw/2,cy+330,Theme.TEXT);
+                    drawSettingLabel(c,"Солнце: "+(ModConfig.skySunStyle==0?"Обычное":"Глаз"),vx,cy+352,vw);
+                    RoundedRect.border(c,vx,cy+370,vw,24,6,1,Theme.BORDER,Theme.CARD);
+                    drawCentered(c,"Сменить солнце",vx+vw/2,cy+378,Theme.TEXT);
+                    String[] cloverColors={"Зелёный","Фиолетовый","Красный","Синий","Золотой","Розовый"};
+                    drawSettingLabel(c,"Цвет клевера: "+cloverColors[ModConfig.skyCloverColor],vx,cy+400,vw);
+                    RoundedRect.border(c,vx,cy+418,vw,24,6,1,Theme.BORDER,Theme.CARD);
+                    drawCentered(c,"Сменить цвет",vx+vw/2,cy+426,Theme.TEXT);
                 }else{
                     drawSettingLabel(c,"Состояние",vx,cy+58,vw);
                     drawToggle(c,feature.id(),vx+vw-42,cy+76,feature.enabled(),false);
@@ -395,10 +403,18 @@ public final class BlackCloverScreen extends Screen {
             drawSlider(c,px+10,y+192,pw-20,(ModConfig.skyBrightness-0.5)/1.5,0,1,7);
             drawSettingLabel(c,"Насыщенность: "+(int)Math.round(ModConfig.skySaturation*100)+"%",px+12,y+214,pw-24);
             drawSlider(c,px+10,y+232,pw-20,ModConfig.skySaturation/2.0,0,1,8);
-            drawSettingLabel(c,"Луна-клевер с логотипа",px+12,y+254,pw-24);
-            drawToggle(c,35,px+pw-54,y+262,ModConfig.skyCloverMoonEnabled,false);
+            drawSettingLabel(c,"Луна: "+(ModConfig.skyMoonStyle==0?"Обычная":ModConfig.skyMoonStyle==1?"Клевер":"Глаз"),px+12,y+254,pw-24);
+            RoundedRect.border(c,px+10,y+272,pw-20,24,6,1,Theme.BORDER,Theme.CARD);
+            drawCentered(c,"Сменить луну",px+pw/2,y+280,Theme.TEXT);
+            drawSettingLabel(c,"Солнце: "+(ModConfig.skySunStyle==0?"Обычное":"Глаз"),px+12,y+302,pw-24);
+            RoundedRect.border(c,px+10,y+320,pw-20,24,6,1,Theme.BORDER,Theme.CARD);
+            drawCentered(c,"Сменить солнце",px+pw/2,y+328,Theme.TEXT);
+            String[] cloverColors={"Зелёный","Фиолетовый","Красный","Синий","Золотой","Розовый"};
+            drawSettingLabel(c,"Цвет клевера: "+cloverColors[ModConfig.skyCloverColor],px+12,y+350,pw-24);
+            RoundedRect.border(c,px+10,y+368,pw-20,24,6,1,Theme.BORDER,Theme.CARD);
+            drawCentered(c,"Сменить цвет",px+pw/2,y+376,Theme.TEXT);
         }finally{c.disableScissor();}
-        int max=Math.max(0,286-(ph-50));
+        int max=Math.max(0,410-(ph-50));
         if(max>0)drawScrollbar(c,px+pw-5,contentTop,Math.max(1,contentBottom-contentTop),286,settingsScroll,Theme.accentColor());
     }
     private void setCompactSkySlider(int id,double mouseX){
@@ -555,7 +571,9 @@ public final class BlackCloverScreen extends Screen {
             if(inside(mx,my,px+10,y+152,pw-20,18)){compactSkySlider=true;compactSkySliderId=5;setCompactSkySlider(5,mx);return true;}
             if(inside(mx,my,px+10,y+192,pw-20,18)){compactSkySlider=true;compactSkySliderId=7;setCompactSkySlider(7,mx);return true;}
             if(inside(mx,my,px+10,y+232,pw-20,18)){compactSkySlider=true;compactSkySliderId=8;setCompactSkySlider(8,mx);return true;}
-            if(inside(mx,my,px+pw-60,y+262,54,24)){ModConfig.skyCloverMoonEnabled=!ModConfig.skyCloverMoonEnabled;ModConfig.save();return true;}
+            if(inside(mx,my,px+10,y+272,pw-20,24)){ModConfig.skyMoonStyle=(ModConfig.skyMoonStyle+1)%3;ModConfig.skyCloverMoonEnabled=ModConfig.skyMoonStyle==1;ModConfig.save();return true;}
+            if(inside(mx,my,px+10,y+320,pw-20,24)){ModConfig.skySunStyle=(ModConfig.skySunStyle+1)%2;ModConfig.save();return true;}
+            if(inside(mx,my,px+10,y+368,pw-20,24)){ModConfig.skyCloverColor=(ModConfig.skyCloverColor+1)%6;ModConfig.save();return true;}
             return true;
         }
         if(button==0){
@@ -619,6 +637,9 @@ public final class BlackCloverScreen extends Screen {
                         if(inside(mx,my,rx+8,ry+210,rw-16,16)){draggingSlider=5;setSliderValue(5,mx);return true;}
                         if(inside(mx,my,rx+8,ry+246,rw-16,16)){draggingSlider=7;setSliderValue(7,mx);return true;}
                         if(inside(mx,my,rx+8,ry+282,rw-16,16)){draggingSlider=8;setSliderValue(8,mx);return true;}
+                        if(inside(mx,my,rx,ry+322,rw,24)){ModConfig.skyMoonStyle=(ModConfig.skyMoonStyle+1)%3;ModConfig.skyCloverMoonEnabled=ModConfig.skyMoonStyle==1;ModConfig.save();return true;}
+                        if(inside(mx,my,rx,ry+370,rw,24)){ModConfig.skySunStyle=(ModConfig.skySunStyle+1)%2;ModConfig.save();return true;}
+                        if(inside(mx,my,rx,ry+418,rw,24)){ModConfig.skyCloverColor=(ModConfig.skyCloverColor+1)%6;ModConfig.save();return true;}
                     }else if(f.id()==20){
                         if(inside(mx,my,rx,ry+184,rw,24)){Modules.ENTITY_ANIMATIONS.cycleMode();return true;}
                         if(inside(mx,my,rx+8,ry+238,rw-16,16)){draggingSlider=6;setSliderValue(6,mx);return true;}
@@ -631,7 +652,7 @@ public final class BlackCloverScreen extends Screen {
     }
     @Override public boolean mouseScrolled(double mx,double my,double horizontal,double vertical){
         if(layout==null)layout=new UiLayout(width,height);
-        if(compactFeatureSettings){int px=layout.x+GAP,py=layout.contentY,pw=layout.width-GAP*2,ph=layout.contentHeight;if(inside(mx,my,px,py,pw,ph)){settingsScroll=clamp(settingsScroll-(int)Math.round(vertical*24),0,Math.max(0,248-(ph-50)));return true;}}
+        if(compactFeatureSettings){int px=layout.x+GAP,py=layout.contentY,pw=layout.width-GAP*2,ph=layout.contentHeight;if(inside(mx,my,px,py,pw,ph)){settingsScroll=clamp(settingsScroll-(int)Math.round(vertical*24),0,Math.max(0,410-(ph-50)));return true;}}
         if(inside(mx,my,layout.sidebarViewportX,layout.sidebarViewportY,layout.sidebarViewportWidth,layout.sidebarViewportHeight)){int max=Math.max(0,TABS.length*(layout.tabHeight+4)-layout.sidebarViewportHeight);sidebarScroll=clamp(sidebarScroll-(int)Math.round(vertical*28),0,max);return true;}
         if(inside(mx,my,layout.centerViewportX,layout.centerViewportY,layout.centerViewportWidth,layout.centerViewportHeight)){int max=Math.max(0,listContentHeight-layout.centerViewportHeight);scrollOffset=clamp(scrollOffset-(int)Math.round(vertical*28),0,max);tabScrollOffsets[selectedTab]=scrollOffset;return true;}
         if(!layout.compact&&inside(mx,my,layout.settingsViewportX,layout.settingsViewportY,layout.settingsViewportWidth,layout.settingsViewportHeight)){settingsScroll=clamp(settingsScroll-(int)(vertical*24),0,Math.max(0,rightContentHeight-layout.settingsViewportHeight));return true;}

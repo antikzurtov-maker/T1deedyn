@@ -24,8 +24,14 @@ public abstract class WorldRendererCelestialTextureMixin {
 
     private static final Identifier BLACKCLOVER_MOON =
             Identifier.of("t1deedyn", "textures/environment/custom_moon_phases.png");
-    private static final Identifier BLACKCLOVER_CLOVER_MOON =
-            Identifier.of("t1deedyn", "textures/environment/custom_clover_moon_phases.png");
+    private static final Identifier[] BLACKCLOVER_CLOVER_MOONS = {
+            Identifier.of("t1deedyn", "textures/environment/custom_clover_moon_green.png"),
+            Identifier.of("t1deedyn", "textures/environment/custom_clover_moon_purple.png"),
+            Identifier.of("t1deedyn", "textures/environment/custom_clover_moon_red.png"),
+            Identifier.of("t1deedyn", "textures/environment/custom_clover_moon_blue.png"),
+            Identifier.of("t1deedyn", "textures/environment/custom_clover_moon_gold.png"),
+            Identifier.of("t1deedyn", "textures/environment/custom_clover_moon_pink.png")
+    };
     private static final Identifier BLACKCLOVER_EYE_SUN =
             Identifier.of("t1deedyn", "textures/environment/custom_eye_sun.png");
     private static final Identifier BLACKCLOVER_SUN =
@@ -42,9 +48,13 @@ public abstract class WorldRendererCelestialTextureMixin {
         ClientWorld world = MinecraftClient.getInstance().world;
         if (CustomSkyRenderer.shouldUseCustomCelestialTextures(world)) {
             if (MOON_PHASES.equals(texture)) {
-                texture = ModConfig.skyCloverMoonEnabled ? BLACKCLOVER_CLOVER_MOON : BLACKCLOVER_MOON;
+                texture = switch (ModConfig.skyMoonStyle) {
+                    case 1 -> BLACKCLOVER_CLOVER_MOONS[Math.max(0, Math.min(5, ModConfig.skyCloverColor))];
+                    case 2 -> BLACKCLOVER_EYE_SUN;
+                    default -> BLACKCLOVER_MOON;
+                };
             } else if (SUN.equals(texture)) {
-                texture = BLACKCLOVER_EYE_SUN;
+                texture = ModConfig.skySunStyle == 1 ? BLACKCLOVER_EYE_SUN : BLACKCLOVER_SUN;
             }
         }
         RenderSystem.setShaderTexture(textureUnit, texture);
