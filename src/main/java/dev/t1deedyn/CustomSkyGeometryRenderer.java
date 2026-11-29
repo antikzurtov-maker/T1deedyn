@@ -86,14 +86,20 @@ public final class CustomSkyGeometryRenderer {
      * time-based transforms create slow continuous motion without rebuilding buffers.
      */
     private static void drawAurora(Matrix4f view, Matrix4f projection, float opacity, float worldTime) {
+        float motionSpeed = (float) Math.max(0.25, Math.min(2.5, ModConfig.auroraSpeed));
         for (int layer = 0; layer < auroraLayers.length; layer++) {
             if (auroraLayers[layer] == null || auroraLayers[layer].isClosed()) {
                 auroraLayers[layer] = buildAuroraLayer(layer);
             }
-            float phase = worldTime * (0.0016f + layer * 0.00045f) + layer * 2.17f;
-            float sway = (float) Math.sin(phase) * (0.0018f + layer * 0.00045f);
-            float drift = (float) Math.sin(phase * 0.63f + 1.4f) * 0.10f;
-            AURORA_VIEW.set(view).rotateY(sway).translate(drift, (float) Math.sin(phase * 0.42f) * 0.035f, 0.0f);
+            float phase = worldTime * (0.0016f + layer * 0.00045f) * motionSpeed + layer * 2.17f;
+            float secondaryPhase = worldTime * (0.00072f + layer * 0.00016f) * motionSpeed + layer * 1.31f;
+            float sway = (float) Math.sin(phase) * (0.0018f + layer * 0.00045f)
+                    + (float) Math.sin(secondaryPhase * 1.37f) * 0.00055f;
+            float drift = (float) Math.sin(phase * 0.63f + 1.4f) * 0.10f
+                    + (float) Math.sin(secondaryPhase) * 0.035f;
+            float verticalFlow = (float) Math.sin(phase * 0.42f) * 0.035f
+                    + (float) Math.sin(secondaryPhase * 0.81f + 0.6f) * 0.012f;
+            AURORA_VIEW.set(view).rotateY(sway).translate(drift, verticalFlow, 0.0f);
             float layerAlpha = opacity * (0.78f - layer * 0.13f);
             draw(auroraLayers[layer], AURORA_VIEW, projection,
                     0.82f + layer * 0.05f, 1.0f, 0.94f + layer * 0.02f, layerAlpha);
