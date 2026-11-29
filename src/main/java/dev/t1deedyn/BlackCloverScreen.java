@@ -526,7 +526,7 @@ public final class BlackCloverScreen extends Screen {
         int x=layout.settingsViewportX+12,w=layout.settingsViewportWidth-24;
         double ratio=clamp((mouseX-(x+6.0))/Math.max(1,w-12),0,1);
         if(id==0)ModConfig.menuOpacity=0.72+ratio*0.28;else if(id==1)ModConfig.backgroundDim=ratio*0.75;else if(id==2)ModConfig.fullbrightBrightness=(int)Math.round(ratio*100);else if(id==3)ModConfig.zoomDefault=1.5+ratio*8.5;else if(id==4)ModConfig.zoomSpeed=1+ratio*19;else if(id==5)ModConfig.skyIntensity=ratio;else if(id==7)ModConfig.skyBrightness=0.5+ratio*1.5;else if(id==8)ModConfig.skySaturation=ratio*2.0;else if(id==6)ModConfig.entityAnimationIntensity=ratio;else if(id==9)ModConfig.auroraSpeed=0.25+ratio*2.25;
-        ModConfig.save();
+        if(id!=6)ModConfig.save();
     }
     private void renderShapeTest(DrawContext c){
         int x=layout.x+20,y=layout.y+20,w=Math.min(420,layout.width-40),h=Math.min(240,layout.height-40);
@@ -683,7 +683,7 @@ public final class BlackCloverScreen extends Screen {
     }
     @Override public boolean mouseReleased(double mx,double my,int button){
         if(button==0&&compactSkySlider){ModConfig.save();compactSkySlider=false;compactSkySliderId=-1;return true;}
-        if(button==0&&draggingSlider>=0){draggingSlider=-1;return true;}
+        if(button==0&&draggingSlider>=0){if(draggingSlider==6)ModConfig.save();draggingSlider=-1;return true;}
         if(button==0&&draggingListScrollbar){draggingListScrollbar=false;return true;}
         if(button==0){
             if(!touchScrolling&&pendingRow>=0&&pendingRow<visibleFeatures.size()){
