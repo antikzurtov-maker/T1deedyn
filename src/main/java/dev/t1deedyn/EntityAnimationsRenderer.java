@@ -5,7 +5,7 @@ package dev.t1deedyn;
  * after vanilla has prepared its pose; no per-frame collections or objects.
  */
 public final class EntityAnimationsRenderer {
-    private static final String[] MODE_NAMES = {"Smooth", "Classic", "Dynamic"};
+    private static final String[] MODE_NAMES = {"Плавный", "Классический", "Динамичный"};
 
     private EntityAnimationsRenderer() {}
 
