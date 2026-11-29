@@ -41,6 +41,8 @@ public abstract class PlayerEntityAnimationsMixin {
         head.roll += EntityAnimationsRenderer.headRoll(animationProgress, walk);
         rightArm.roll += EntityAnimationsRenderer.armRoll(animationProgress, walk, true, sprinting);
         leftArm.roll += EntityAnimationsRenderer.armRoll(animationProgress, walk, false, sprinting);
+        rightLeg.roll += EntityAnimationsRenderer.legRoll(animationProgress, walk, true);
+        leftLeg.roll += EntityAnimationsRenderer.legRoll(animationProgress, walk, false);
 
         float idle = EntityAnimationsRenderer.idleSway(animationProgress);
         body.pitch += idle * (sneaking ? 0.35f : 1.0f);
