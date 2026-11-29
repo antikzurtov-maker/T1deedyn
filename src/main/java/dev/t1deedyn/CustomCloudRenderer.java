@@ -135,7 +135,8 @@ public final class CustomCloudRenderer {
         for (int ring = 0; ring < radii.length - 1; ring++) {
             float inner = radii[ring];
             float outer = radii[ring + 1];
-            int alpha = alphas[ring];
+            int innerAlpha = alphas[ring];
+            int outerAlpha = alphas[ring + 1];
             for (int s = 0; s < segments; s++) {
                 double a0 = rotation + Math.PI * 2.0 * s / segments;
                 double a1 = rotation + Math.PI * 2.0 * (s + 1) / segments;
@@ -147,7 +148,13 @@ public final class CustomCloudRenderer {
                 float oz0 = cz + (float) Math.sin(a0) * rz * outer;
                 float ox1 = cx + (float) Math.cos(a1) * rx * outer;
                 float oz1 = cz + (float) Math.sin(a1) * rz * outer;
-                quad(builder, ix0, iz0, ox0, oz0, ox1, oz1, ix1, iz1, alpha);
+
+                // Interpolate alpha across each ring so the silhouette fades fully
+                // to transparent instead of ending in a visible low-alpha polygon.
+                builder.vertex(ix0, 0.0f, iz0).color(255, 255, 255, innerAlpha);
+                builder.vertex(ox0, 0.0f, oz0).color(255, 255, 255, outerAlpha);
+                builder.vertex(ox1, 0.0f, oz1).color(255, 255, 255, outerAlpha);
+                builder.vertex(ix1, 0.0f, iz1).color(255, 255, 255, innerAlpha);
             }
         }
     }
