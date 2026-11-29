@@ -6,7 +6,7 @@ import java.util.List;
 public final class EntityAnimationsModule extends Module {
     public EntityAnimationsModule() {
         super("entity_animations", "EntityAnimations",
-                "Плавные дополнительные анимации моделей игроков", 3, 5, List.of(
+                "Дополнительные анимации игроков и гуманоидных существ", 3, 5, List.of(
                 new Setting("mode", "Стиль анимации", 0, 2, 0),
                 new Setting("intensity", "Интенсивность", 0.0, 1.0, 0.65)
         ));
