@@ -372,7 +372,7 @@ public final class BlackCloverScreen extends Screen {
                     drawCentered(c,"Сменить стиль",vx+vw/2,cy+192,Theme.TEXT);
                     drawSettingLabel(c,"Интенсивность: "+(int)Math.round(ModConfig.entityAnimationIntensity*100)+"%",vx,cy+220,vw);
                     drawSlider(c,vx+8,cy+238,vw-16,ModConfig.entityAnimationIntensity,0,1,6);
-                    drawSettingLabel(c,"Применяется к моделям игроков",vx,cy+274,vw);
+                    drawSettingLabel(c,"Применяется к гуманоидным моделям",vx,cy+274,vw);
                 }
             }
         }finally{c.disableScissor();}
