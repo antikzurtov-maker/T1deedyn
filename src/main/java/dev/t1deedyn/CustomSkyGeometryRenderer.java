@@ -309,15 +309,31 @@ public final class CustomSkyGeometryRenderer {
             float fine1 = (float) Math.sin(x1 * 0.12f + layer * 2.1f) * 1.35f;
             float y0 = baseHeight + wave0 + fine0;
             float y1 = baseHeight + wave1 + fine1;
-            // Bright central veil with feathered, low-alpha upper/lower edges.
-            quadGradient(builder, x0, y0 - width, x1, y1 + width, -93.0f - layer * 0.15f,
+            // Follow the actual wave at both segment ends. The old horizontal
+            // gradient helper flattened the lower edge and produced a stiff ribbon.
+            auroraRibbon(builder, x0, y0, x1, y1, width, -93.0f - layer * 0.15f,
                     red, green, blue, 18,
-                    Math.min(255, red + 30), Math.min(255, green + 30), Math.min(255, blue + 12), 86 - layer * 13);
-            quadGradient(builder, x0, y0 - width * 1.8f, x1, y1 + width * 1.8f, -93.0f - layer * 0.15f,
-                    red, green, blue, 3,
-                    red, green, blue, 22 - layer * 4);
+                    Math.min(255, red + 30), Math.min(255, green + 30),
+                    Math.min(255, blue + 12), 86 - layer * 13);
+            auroraRibbon(builder, x0, y0, x1, y1, width * 1.8f, -93.0f - layer * 0.15f,
+                    red, green, blue, 3, red, green, blue, 22 - layer * 4);
         }
         return upload(builder);
+    }
+
+    private static void auroraRibbon(BufferBuilder builder,
+                                     float x0, float centerY0, float x1, float centerY1,
+                                     float halfWidth, float z,
+                                     int edgeRed, int edgeGreen, int edgeBlue, int edgeAlpha,
+                                     int centerRed, int centerGreen, int centerBlue, int centerAlpha) {
+        vertex(builder, x0, centerY0 - halfWidth, z,
+                edgeRed, edgeGreen, edgeBlue, edgeAlpha);
+        vertex(builder, x1, centerY1 - halfWidth, z,
+                edgeRed, edgeGreen, edgeBlue, edgeAlpha);
+        vertex(builder, x1, centerY1 + halfWidth, z,
+                centerRed, centerGreen, centerBlue, centerAlpha);
+        vertex(builder, x0, centerY0 + halfWidth, z,
+                centerRed, centerGreen, centerBlue, centerAlpha);
     }
 
     private static void quad(BufferBuilder builder, float left, float bottom, float right, float top, float z,
