@@ -439,7 +439,7 @@ public final class BlackCloverScreen extends Screen {
         RoundedRect.fill(c,center-knobSize/2,trackY-knobSize/2,knobSize,knobSize,knobSize/2,Theme.accentColor());
         RoundedRect.fill(c,center-3,trackY-3,6,6,3,Theme.TEXT);
         int valueText=(int)Math.round(value*100);
-        String val=id==0?valueText+"%":valueText+"%";
+        String val=id==9?String.format(java.util.Locale.ROOT,"%.2fx",0.25+clamp(value,0,1)*2.25):valueText+"%";
         RoundedRect.fill(c,x+trackW-38,y-1,38,14,5,Theme.CARD_HOVER);
         drawCentered(c,val,x+trackW-19,y+2,Theme.TEXT);
     }
@@ -659,7 +659,7 @@ public final class BlackCloverScreen extends Screen {
     }
     @Override public boolean mouseScrolled(double mx,double my,double horizontal,double vertical){
         if(layout==null)layout=new UiLayout(width,height);
-        if(compactFeatureSettings){int px=layout.x+GAP,py=layout.contentY,pw=layout.width-GAP*2,ph=layout.contentHeight;if(inside(mx,my,px,py,pw,ph)){settingsScroll=clamp(settingsScroll-(int)Math.round(vertical*24),0,Math.max(0,410-(ph-50)));return true;}}
+        if(compactFeatureSettings){int px=layout.x+GAP,py=layout.contentY,pw=layout.width-GAP*2,ph=layout.contentHeight;if(inside(mx,my,px,py,pw,ph)){settingsScroll=clamp(settingsScroll-(int)Math.round(vertical*24),0,Math.max(0,440-(ph-50)));return true;}}
         if(inside(mx,my,layout.sidebarViewportX,layout.sidebarViewportY,layout.sidebarViewportWidth,layout.sidebarViewportHeight)){int max=Math.max(0,TABS.length*(layout.tabHeight+4)-layout.sidebarViewportHeight);sidebarScroll=clamp(sidebarScroll-(int)Math.round(vertical*28),0,max);return true;}
         if(inside(mx,my,layout.centerViewportX,layout.centerViewportY,layout.centerViewportWidth,layout.centerViewportHeight)){int max=Math.max(0,listContentHeight-layout.centerViewportHeight);scrollOffset=clamp(scrollOffset-(int)Math.round(vertical*28),0,max);tabScrollOffsets[selectedTab]=scrollOffset;return true;}
         if(!layout.compact&&inside(mx,my,layout.settingsViewportX,layout.settingsViewportY,layout.settingsViewportWidth,layout.settingsViewportHeight)){settingsScroll=clamp(settingsScroll-(int)(vertical*24),0,Math.max(0,rightContentHeight-layout.settingsViewportHeight));return true;}
