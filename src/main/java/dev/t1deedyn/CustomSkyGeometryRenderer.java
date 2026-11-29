@@ -49,6 +49,15 @@ public final class CustomSkyGeometryRenderer {
         float opacity = CustomSkyRenderer.geometryOpacity();
         if (opacity <= 0.001f) return;
 
+        // Celestial overlays sit above vanilla sky geometry, so fade them with
+        // weather as well; otherwise stars and aurora remain unnaturally crisp
+        // through heavy rain and thunderstorms.
+        float rain = world.getRainGradient(tickDelta);
+        float thunder = world.getThunderGradient(tickDelta);
+        float weatherVisibility = 1.0f - rain * 0.48f - thunder * 0.22f;
+        opacity *= Math.max(0.0f, Math.min(1.0f, weatherVisibility));
+        if (opacity <= 0.001f) return;
+
         RenderSystem.enableBlend();
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableDepthTest();
