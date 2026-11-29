@@ -309,6 +309,24 @@ public final class CustomSkyGeometryRenderer {
             float fine1 = (float) Math.sin(x1 * 0.12f + layer * 2.1f) * 1.35f;
             float y0 = baseHeight + wave0 + fine0;
             float y1 = baseHeight + wave1 + fine1;
+
+            // Sparse vertical folds hang from the curtain's bright crest. They are
+            // baked into the static mesh, with deterministic variation and a soft
+            // alpha fade, so no geometry or temporary objects are created per frame.
+            if (i % 3 == layer % 3) {
+                float foldPhase = i * 1.73f + layer * 2.1f;
+                float foldVariation = (float) Math.sin(foldPhase) * 0.5f + 0.5f;
+                float foldX = (x0 + x1) * 0.5f;
+                float foldTop = (y0 + y1) * 0.5f + width * 0.58f;
+                float foldHeight = 5.5f + foldVariation * 7.0f;
+                float foldHalfWidth = 0.28f + foldVariation * 0.42f;
+                int foldAlpha = 18 + (int) (foldVariation * 18.0f);
+                auroraFold(builder, foldX, foldTop, foldHalfWidth, foldHeight,
+                        -93.02f - layer * 0.15f,
+                        Math.min(255, red + 18), Math.min(255, green + 22),
+                        Math.min(255, blue + 8), foldAlpha);
+            }
+
             // Follow the actual wave at both segment ends. The old horizontal
             // gradient helper flattened the lower edge and produced a stiff ribbon.
             auroraRibbon(builder, x0, y0, x1, y1, width, -93.0f - layer * 0.15f,
@@ -319,6 +337,18 @@ public final class CustomSkyGeometryRenderer {
                     red, green, blue, 3, red, green, blue, 22 - layer * 4);
         }
         return upload(builder);
+    }
+
+    private static void auroraFold(BufferBuilder builder,
+                                   float centerX, float topY, float halfWidth, float height, float z,
+                                   int red, int green, int blue, int topAlpha) {
+        float left = centerX - halfWidth;
+        float right = centerX + halfWidth;
+        float bottomY = topY - height;
+        vertex(builder, left, topY, z, red, green, blue, topAlpha);
+        vertex(builder, right, topY, z, red, green, blue, topAlpha);
+        vertex(builder, right, bottomY, z, red, green, blue, 0);
+        vertex(builder, left, bottomY, z, red, green, blue, 0);
     }
 
     private static void auroraRibbon(BufferBuilder builder,
