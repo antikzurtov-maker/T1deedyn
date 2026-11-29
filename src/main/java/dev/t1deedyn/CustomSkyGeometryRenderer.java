@@ -23,6 +23,11 @@ public final class CustomSkyGeometryRenderer {
     private static int starsQuality = -1;
     private static int galaxyQuality = -1;
     private static int auroraQuality = -1;
+    private static final int[][] AURORA_PALETTES = {
+            {0x13A98F, 0x27E6B5, 0x32CFEA, 0x9A7BFF},
+            {0x1675C9, 0x25C6E8, 0x55E5C1, 0xB18BFF},
+            {0x6256C9, 0x8B6DEB, 0xD17BE8, 0x55BCEB}
+    };
 
     private CustomSkyGeometryRenderer() {}
 
@@ -314,12 +319,21 @@ public final class CustomSkyGeometryRenderer {
         int segments = quality == 0 ? 36 : quality == 2 ? 108 : 72;
         float width = 1.2f + layer * 0.48f;
         float baseHeight = 25.0f + layer * 2.4f;
-        int red = layer == 0 ? 34 : layer == 1 ? 58 : 92;
-        int green = layer == 0 ? 218 : layer == 1 ? 188 : 150;
-        int blue = layer == 0 ? 154 : layer == 1 ? 218 : 246;
         for (int i = 0; i < segments; i++) {
             float x0 = -82.0f + i * (164.0f / segments);
             float x1 = -82.0f + (i + 1) * (164.0f / segments);
+            int color = auroraPaletteColor(layer, (i + 0.5f) / segments);
+            int edgeColor = auroraMix(color, 0x07121F, 0.24f);
+            int coreColor = auroraMix(color, 0xE8FFFF, 0.48f);
+            int red = (color >> 16) & 255;
+            int green = (color >> 8) & 255;
+            int blue = color & 255;
+            int edgeRed = (edgeColor >> 16) & 255;
+            int edgeGreen = (edgeColor >> 8) & 255;
+            int edgeBlue = edgeColor & 255;
+            int coreRed = (coreColor >> 16) & 255;
+            int coreGreen = (coreColor >> 8) & 255;
+            int coreBlue = coreColor & 255;
             float wave0 = (float) Math.sin(x0 * (0.035f + layer * 0.006f) + layer * 1.7f) * (5.8f + layer);
             float wave1 = (float) Math.sin(x1 * (0.035f + layer * 0.006f) + layer * 1.7f) * (5.8f + layer);
             float fine0 = (float) Math.sin(x0 * 0.12f + layer * 2.1f) * 1.35f;
@@ -340,20 +354,34 @@ public final class CustomSkyGeometryRenderer {
                 int foldAlpha = 18 + (int) (foldVariation * 18.0f);
                 auroraFold(builder, foldX, foldTop, foldHalfWidth, foldHeight,
                         -93.02f - layer * 0.15f,
-                        Math.min(255, red + 18), Math.min(255, green + 22),
-                        Math.min(255, blue + 8), foldAlpha);
+                        coreRed, coreGreen, coreBlue, foldAlpha);
             }
 
             // Follow the actual wave at both segment ends. The old horizontal
             // gradient helper flattened the lower edge and produced a stiff ribbon.
             auroraRibbon(builder, x0, y0, x1, y1, width, -93.0f - layer * 0.15f,
-                    red, green, blue, 18,
-                    Math.min(255, red + 30), Math.min(255, green + 30),
-                    Math.min(255, blue + 12), 86 - layer * 13);
+                    edgeRed, edgeGreen, edgeBlue, 18,
+                    coreRed, coreGreen, coreBlue, 86 - layer * 13);
             auroraRibbon(builder, x0, y0, x1, y1, width * 1.8f, -93.0f - layer * 0.15f,
-                    red, green, blue, 3, red, green, blue, 22 - layer * 4);
+                    edgeRed, edgeGreen, edgeBlue, 2, red, green, blue, 18 - layer * 3);
         }
         return upload(builder);
+    }
+
+    private static int auroraPaletteColor(int layer, float position) {
+        int[] palette = AURORA_PALETTES[Math.max(0, Math.min(2, layer))];
+        float scaled = Math.max(0.0f, Math.min(0.9999f, position)) * (palette.length - 1);
+        int index = (int) scaled;
+        float blend = scaled - index;
+        return auroraMix(palette[index], palette[index + 1], blend);
+    }
+
+    private static int auroraMix(int first, int second, float amount) {
+        float t = Math.max(0.0f, Math.min(1.0f, amount));
+        int red = Math.round(((first >> 16) & 255) * (1.0f - t) + ((second >> 16) & 255) * t);
+        int green = Math.round(((first >> 8) & 255) * (1.0f - t) + ((second >> 8) & 255) * t);
+        int blue = Math.round((first & 255) * (1.0f - t) + (second & 255) * t);
+        return (red << 16) | (green << 8) | blue;
     }
 
     private static void auroraFold(BufferBuilder builder,
