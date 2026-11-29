@@ -419,7 +419,7 @@ public final class BlackCloverScreen extends Screen {
             drawSlider(c,px+10,y+412,pw-20,(ModConfig.auroraSpeed-0.25)/2.25,0,1,9);
         }finally{c.disableScissor();}
         int max=Math.max(0,440-(ph-50));
-        if(max>0)drawScrollbar(c,px+pw-5,contentTop,Math.max(1,contentBottom-contentTop),316,settingsScroll,Theme.accentColor());
+        if(max>0)drawScrollbar(c,px+pw-5,contentTop,Math.max(1,contentBottom-contentTop),440,settingsScroll,Theme.accentColor());
     }
     private void setCompactSkySlider(int id,double mouseX){
         int px=layout.x+GAP,pw=layout.width-GAP*2,x=px+10,w=pw-20;
