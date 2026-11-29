@@ -92,7 +92,7 @@ public final class CloverFeature {
         new CloverFeature(5, "Подсветка ягод", "Подсвечивать найденные ягодные кусты", 14),
         new CloverFeature(5, "Отладка подсветки", "Показывать диагностические метки подсветки", 15),
         new CloverFeature(6, "Автопроизводительность", "Ограничивать нагрузку визуальных эффектов", 16),
-        new CloverFeature(3, "EntityAnimations", "Плавные анимации моделей игроков", 20)
+        new CloverFeature(3, "EntityAnimations", "Плавные анимации игроков и других гуманоидных существ", 20)
     );
 
     public int id() { return key; }
