@@ -255,8 +255,11 @@ public final class CustomSkyGeometryRenderer {
             int red = tint == 0 ? 190 : tint == 1 ? 220 : 236;
             int green = tint == 2 ? 190 : 210 + random.nextInt(36);
             int blue = tint == 1 ? 255 : 230 + random.nextInt(26);
-            float[] direction = celestialDirection(longitude, latitude);
-            sphereQuad(builder, direction[0], direction[1], direction[2], radius - 0.35f,
+            float cosLatitude = (float) Math.cos(latitude);
+            float directionX = cosLatitude * (float) Math.sin(longitude);
+            float directionY = (float) Math.sin(latitude);
+            float directionZ = -cosLatitude * (float) Math.cos(longitude);
+            sphereQuad(builder, directionX, directionY, directionZ, radius - 0.35f,
                     size, red, green, blue, alpha);
         }
         return upload(builder);
@@ -266,23 +269,27 @@ public final class CustomSkyGeometryRenderer {
                                                float low0, float high0, float low1, float high1,
                                                float radius, int r1, int g1, int b1, int a1,
                                                int r2, int g2, int b2, int a2) {
-        float[] p0 = celestialDirection(angle0, low0);
-        float[] p1 = celestialDirection(angle1, low1);
-        float[] p2 = celestialDirection(angle1, high1);
-        float[] p3 = celestialDirection(angle0, high0);
-        vertex(builder, p0[0] * radius, p0[1] * radius, p0[2] * radius, r1, g1, b1, a1);
-        vertex(builder, p1[0] * radius, p1[1] * radius, p1[2] * radius, r1, g1, b1, a1);
-        vertex(builder, p2[0] * radius, p2[1] * radius, p2[2] * radius, r2, g2, b2, a2);
-        vertex(builder, p3[0] * radius, p3[1] * radius, p3[2] * radius, r2, g2, b2, a2);
-    }
+        float cosLow0 = (float) Math.cos(low0);
+        float sinLow0 = (float) Math.sin(low0);
+        float cosLow1 = (float) Math.cos(low1);
+        float sinLow1 = (float) Math.sin(low1);
+        float cosHigh0 = (float) Math.cos(high0);
+        float sinHigh0 = (float) Math.sin(high0);
+        float cosHigh1 = (float) Math.cos(high1);
+        float sinHigh1 = (float) Math.sin(high1);
+        float sinAngle0 = (float) Math.sin(angle0);
+        float cosAngle0 = (float) Math.cos(angle0);
+        float sinAngle1 = (float) Math.sin(angle1);
+        float cosAngle1 = (float) Math.cos(angle1);
 
-    private static float[] celestialDirection(float longitude, float latitude) {
-        float cosLatitude = (float) Math.cos(latitude);
-        return new float[] {
-                cosLatitude * (float) Math.sin(longitude),
-                (float) Math.sin(latitude),
-                -cosLatitude * (float) Math.cos(longitude)
-        };
+        vertex(builder, cosLow0 * sinAngle0 * radius, sinLow0 * radius,
+                -cosLow0 * cosAngle0 * radius, r1, g1, b1, a1);
+        vertex(builder, cosLow1 * sinAngle1 * radius, sinLow1 * radius,
+                -cosLow1 * cosAngle1 * radius, r1, g1, b1, a1);
+        vertex(builder, cosHigh1 * sinAngle1 * radius, sinHigh1 * radius,
+                -cosHigh1 * cosAngle1 * radius, r2, g2, b2, a2);
+        vertex(builder, cosHigh0 * sinAngle0 * radius, sinHigh0 * radius,
+                -cosHigh0 * cosAngle0 * radius, r2, g2, b2, a2);
     }
 
     private static VertexBuffer buildAuroraLayer(int layer) {
