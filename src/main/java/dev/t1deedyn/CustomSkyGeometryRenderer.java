@@ -22,6 +22,7 @@ public final class CustomSkyGeometryRenderer {
     private static final Matrix4f AURORA_VIEW = new Matrix4f();
     private static int starsQuality = -1;
     private static int galaxyQuality = -1;
+    private static int auroraQuality = -1;
 
     private CustomSkyGeometryRenderer() {}
 
@@ -33,6 +34,7 @@ public final class CustomSkyGeometryRenderer {
         }
         starsQuality = -1;
         galaxyQuality = -1;
+        auroraQuality = -1;
     }
 
     public static void render(Matrix4f viewMatrix, Matrix4f projectionMatrix, net.minecraft.client.world.ClientWorld world, float tickDelta) {
@@ -86,10 +88,19 @@ public final class CustomSkyGeometryRenderer {
      * time-based transforms create slow continuous motion without rebuilding buffers.
      */
     private static void drawAurora(Matrix4f view, Matrix4f projection, float opacity, float worldTime) {
+        int quality = Math.max(0, Math.min(2, ModConfig.skyQuality));
+        if (auroraQuality != quality) {
+            for (int i = 0; i < auroraLayers.length; i++) {
+                if (auroraLayers[i] != null && !auroraLayers[i].isClosed()) auroraLayers[i].close();
+                auroraLayers[i] = null;
+            }
+            auroraQuality = quality;
+        }
         float motionSpeed = (float) Math.max(0.25, Math.min(2.5, ModConfig.auroraSpeed));
-        for (int layer = 0; layer < auroraLayers.length; layer++) {
+        int activeLayers = quality == 0 ? 2 : auroraLayers.length;
+        for (int layer = 0; layer < activeLayers; layer++) {
             if (auroraLayers[layer] == null || auroraLayers[layer].isClosed()) {
-                auroraLayers[layer] = buildAuroraLayer(layer);
+                auroraLayers[layer] = buildAuroraLayer(layer, quality);
             }
             float phase = worldTime * (0.0016f + layer * 0.00045f) * motionSpeed + layer * 2.17f;
             float secondaryPhase = worldTime * (0.00072f + layer * 0.00016f) * motionSpeed + layer * 1.31f;
@@ -298,9 +309,9 @@ public final class CustomSkyGeometryRenderer {
                 -cosHigh0 * cosAngle0 * radius, r2, g2, b2, a2);
     }
 
-    private static VertexBuffer buildAuroraLayer(int layer) {
+    private static VertexBuffer buildAuroraLayer(int layer, int quality) {
         BufferBuilder builder = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
-        int segments = 72;
+        int segments = quality == 0 ? 36 : quality == 2 ? 108 : 72;
         float width = 1.2f + layer * 0.48f;
         float baseHeight = 25.0f + layer * 2.4f;
         int red = layer == 0 ? 34 : layer == 1 ? 58 : 92;
