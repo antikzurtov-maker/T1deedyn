@@ -10,7 +10,7 @@ import java.nio.file.Path;
 
 public final class ModConfig {
     public static final String BUILD_VERSION = "0.4.0";
-    private static final int CONFIG_VERSION = 12;
+    private static final int CONFIG_VERSION = 13;
     private static final Path FILE = Path.of("config", "t1deedyn.json");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
@@ -39,6 +39,7 @@ public final class ModConfig {
     public static double skyIntensity = 0.85;
     public static double skyBrightness = 1.0;
     public static double skySaturation = 1.0;
+    public static double auroraSpeed = 1.0;
     public static int skyCustomColor = 0xFF6A35B8;
     public static boolean rgbLighting = true;
     public static boolean showFps = true;
@@ -126,6 +127,7 @@ public final class ModConfig {
             skyIntensity = clamp(number(j, "skyIntensity", 0.85), 0.0, 1.0);
             skyBrightness = clamp(number(j, "skyBrightness", 1.0), 0.5, 2.0);
             skySaturation = clamp(number(j, "skySaturation", 1.0), 0.0, 2.0);
+            auroraSpeed = clamp(number(j, "auroraSpeed", 1.0), 0.25, 2.5);
             skyCustomColor = integer(j, "skyCustomColor", 0xFF6A35B8) | 0xFF000000;
             rgbLighting = bool(j, "rgbLighting", rgbLighting);
             showFps = bool(j, "showFps", true);
@@ -216,6 +218,7 @@ public final class ModConfig {
         j.addProperty("skyIntensity", skyIntensity);
         j.addProperty("skyBrightness", skyBrightness);
         j.addProperty("skySaturation", skySaturation);
+        j.addProperty("auroraSpeed", auroraSpeed);
         j.addProperty("skyCustomColor", skyCustomColor);
         j.addProperty("rgbLighting", rgbLighting);
         j.addProperty("showFps", showFps);
