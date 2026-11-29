@@ -40,6 +40,8 @@ public final class BlackCloverScreen extends Screen {
     private boolean scaleRestored;
     private static boolean widthWarningLogged;
     private boolean shapeTest;
+    private boolean compactFeatureSettings, compactSkySlider;
+    private int compactSkySliderId=-1;
 
     public BlackCloverScreen(){
         super(Text.literal("Чёрный Клевер"));
@@ -95,7 +97,7 @@ public final class BlackCloverScreen extends Screen {
         scrollOffset=clamp(scrollOffset,0,max);
         if(selectedFeature>=visibleFeatures.size())selectedFeature=-1;
     }
-    private void calculateRightContent(){rightContentHeight=selectedFeature>=0?420:420;}
+    private void calculateRightContent(){rightContentHeight=selectedFeature>=0&&selectedFeature<visibleFeatures.size()&&visibleFeatures.get(selectedFeature).id()==19?500:420;}
     private int shortText(String value,int maxWidth){
         return textRenderer.getWidth(value)<=maxWidth?textRenderer.getWidth(value):maxWidth;
     }
@@ -149,6 +151,7 @@ public final class BlackCloverScreen extends Screen {
             renderTopbar(c,mouseX,mouseY);
             renderFeatureList(c,mouseX,mouseY);
             if(!layout.compact)renderSettings(c,mouseX,mouseY);
+            else if(compactFeatureSettings)renderCompactSkySettings(c,mouseX,mouseY);
             if(shapeTest)renderShapeTest(c);
             if(profileModal)renderProfileModal(c);
             if(themeDropdown)renderThemeDropdown(c);
@@ -276,7 +279,7 @@ public final class BlackCloverScreen extends Screen {
         CloverMark.draw(c,sx+9,sy+9,24,Theme.accentColor());
         drawText(c,general?"ОБЩИЕ НАСТРОЙКИ МЕНЮ":"НАСТРОЙКИ ФУНКЦИИ",sx+39,sy+17,Theme.accentColor(),sw-48);
         int vx=layout.settingsViewportX,vy=layout.settingsViewportY,vw=layout.settingsViewportWidth,vh=layout.settingsViewportHeight;
-        int total=general?390:(selectedFeature>=0&&selectedFeature<visibleFeatures.size()&&(visibleFeatures.get(selectedFeature).id()==17||visibleFeatures.get(selectedFeature).id()==18||visibleFeatures.get(selectedFeature).id()==19)?420:196);
+        int total=general?390:(selectedFeature>=0&&selectedFeature<visibleFeatures.size()&&visibleFeatures.get(selectedFeature).id()==19?500:(selectedFeature>=0&&selectedFeature<visibleFeatures.size()&&(visibleFeatures.get(selectedFeature).id()==17||visibleFeatures.get(selectedFeature).id()==18||visibleFeatures.get(selectedFeature).id()==20)?420:196));
         c.enableScissor(vx,vy,vx+vw,vy+vh);
         try{
             int cy=vy-settingsScroll;
@@ -309,10 +312,40 @@ public final class BlackCloverScreen extends Screen {
                 CloverFeature feature=visibleFeatures.get(selectedFeature);
                 c.drawText(textRenderer,feature.name,vx,cy+2,Theme.TEXT,false);
                 drawText(c,feature.description,vx,cy+22,Theme.TEXT_DIM,vw);
-                drawSettingLabel(c,"Состояние",vx,cy+58,vw);
-                drawToggle(c,feature.id(),vx+vw-42,cy+76,feature.enabled(),false);
-                c.drawText(textRenderer,feature.enabled()?"Включено":"Выключено",vx,cy+105,feature.enabled()?Theme.accentColor():Theme.TEXT_DIM,false);
-                drawSettingLabel(c,"Дополнительные параметры",vx,cy+143,vw);
+                if(feature.id()==19){
+                    drawSettingLabel(c,"Состояние",vx,cy+48,vw);
+                    drawToggle(c,feature.id(),vx+vw-42,cy+42,feature.enabled(),false);
+                    c.drawText(textRenderer,feature.enabled()?"Включено":"Выключено",vx,cy+70,feature.enabled()?Theme.accentColor():Theme.TEXT_DIM,false);
+                    drawSettingLabel(c,"Режим: "+CustomSkyRenderer.modeName(),vx,cy+88,vw);
+                    RoundedRect.border(c,vx,cy+106,vw,24,6,1,Theme.BORDER,Theme.CARD);
+                    drawCentered(c,"Сменить режим",vx+vw/2,cy+114,Theme.TEXT);
+                    drawSettingLabel(c,"Качество: "+(ModConfig.skyQuality==0?"LOW":ModConfig.skyQuality==1?"MEDIUM":"HIGH"),vx,cy+142,vw);
+                    RoundedRect.border(c,vx,cy+160,vw,24,6,1,Theme.BORDER,Theme.CARD);
+                    drawCentered(c,"Сменить качество",vx+vw/2,cy+168,Theme.TEXT);
+                    drawSettingLabel(c,"Интенсивность: "+(int)Math.round(ModConfig.skyIntensity*100)+"%",vx,cy+196,vw);
+                    drawSlider(c,vx+8,cy+210,vw-16,ModConfig.skyIntensity,0,1,5);
+                    drawSettingLabel(c,"Яркость: "+String.format(java.util.Locale.ROOT,"%.2fx",ModConfig.skyBrightness),vx,cy+232,vw);
+                    drawSlider(c,vx+8,cy+246,vw-16,(ModConfig.skyBrightness-0.5)/1.5,0,1,7);
+                    drawSettingLabel(c,"Насыщенность: "+(int)Math.round(ModConfig.skySaturation*100)+"%",vx,cy+268,vw);
+                    drawSlider(c,vx+8,cy+282,vw-16,ModConfig.skySaturation/2.0,0,1,8);
+                    drawSettingLabel(c,"Луна: "+(ModConfig.skyMoonStyle==0?"Обычная":ModConfig.skyMoonStyle==1?"Клевер":"Глаз"),vx,cy+304,vw);
+                    RoundedRect.border(c,vx,cy+322,vw,24,6,1,Theme.BORDER,Theme.CARD);
+                    drawCentered(c,"Сменить луну",vx+vw/2,cy+330,Theme.TEXT);
+                    drawSettingLabel(c,"Солнце: "+(ModConfig.skySunStyle==0?"Обычное":"Глаз"),vx,cy+352,vw);
+                    RoundedRect.border(c,vx,cy+370,vw,24,6,1,Theme.BORDER,Theme.CARD);
+                    drawCentered(c,"Сменить солнце",vx+vw/2,cy+378,Theme.TEXT);
+                    String[] cloverColors={"Зелёный","Фиолетовый","Красный","Синий","Золотой","Розовый"};
+                    drawSettingLabel(c,"Цвет клевера: "+cloverColors[ModConfig.skyCloverColor],vx,cy+400,vw);
+                    RoundedRect.border(c,vx,cy+418,vw,24,6,1,Theme.BORDER,Theme.CARD);
+                    drawCentered(c,"Сменить цвет",vx+vw/2,cy+426,Theme.TEXT);
+                    drawSettingLabel(c,"Скорость Aurora: "+String.format(java.util.Locale.ROOT,"%.2fx",ModConfig.auroraSpeed),vx,cy+440,vw);
+                    drawSlider(c,vx+8,cy+454,vw-16,(ModConfig.auroraSpeed-0.25)/2.25,0,1,9);
+                }else{
+                    drawSettingLabel(c,"Состояние",vx,cy+58,vw);
+                    drawToggle(c,feature.id(),vx+vw-42,cy+76,feature.enabled(),false);
+                    c.drawText(textRenderer,feature.enabled()?"Включено":"Выключено",vx,cy+105,feature.enabled()?Theme.accentColor():Theme.TEXT_DIM,false);
+                    drawSettingLabel(c,"Дополнительные параметры",vx,cy+143,vw);
+                }
                 if(feature.id()==17){
                     drawSettingLabel(c,"Режим: "+(ModConfig.fullbrightMode==0?"Ночное зрение":"Максимальная яркость"),vx,cy+166,vw);
                     drawSettingLabel(c,"Яркость: "+ModConfig.fullbrightBrightness+"%",vx,cy+190,vw);
@@ -333,20 +366,68 @@ public final class BlackCloverScreen extends Screen {
                     drawToggle(c,33,vx+vw-42,cy+328,ModConfig.zoomSensitivity,false);
                     drawSettingLabel(c,"Плавная камера при зуме",vx,cy+355,vw);
                     drawToggle(c,34,vx+vw-42,cy+372,ModConfig.zoomSmoothCamera,false);
-                        }else if(feature.id()==19){
-                    drawSettingLabel(c,"Режим: "+CustomSkyRenderer.modeName(),vx,cy+166,vw);
+                }else if(feature.id()==20){
+                    drawSettingLabel(c,"Стиль: "+EntityAnimationsRenderer.modeName(),vx,cy+166,vw);
                     RoundedRect.border(c,vx,cy+184,vw,24,6,1,Theme.BORDER,Theme.CARD);
-                    drawCentered(c,"Сменить режим",vx+vw/2,cy+192,Theme.TEXT);
-                    drawSettingLabel(c,"Качество: "+(ModConfig.skyQuality==0?"LOW":ModConfig.skyQuality==1?"MEDIUM":"HIGH"),vx,cy+220,vw);
-                    RoundedRect.border(c,vx,cy+238,vw,24,6,1,Theme.BORDER,Theme.CARD);
-                    drawCentered(c,"Сменить качество",vx+vw/2,cy+246,Theme.TEXT);
-                    drawSettingLabel(c,"Интенсивность: "+(int)Math.round(ModConfig.skyIntensity*100)+"%",vx,cy+274,vw);
-                    drawSlider(c,vx+8,cy+288,vw-16,ModConfig.skyIntensity,0,1,5);
+                    drawCentered(c,"Сменить стиль",vx+vw/2,cy+192,Theme.TEXT);
+                    drawSettingLabel(c,"Интенсивность: "+(int)Math.round(ModConfig.entityAnimationIntensity*100)+"%",vx,cy+220,vw);
+                    drawSlider(c,vx+8,cy+238,vw-16,ModConfig.entityAnimationIntensity,0,1,6);
+                    drawSettingLabel(c,"Применяется к гуманоидным моделям",vx,cy+274,vw);
                 }
             }
         }finally{c.disableScissor();}
         drawScrollbar(c,vx+vw-2,vy,vh,total,settingsScroll,Theme.accentColor());
         if(ModConfig.showBounds)RoundedRect.border(c,vx,vy,vw,vh,2,1,0xFF55AAFF,0x00000000);
+    }
+    private void renderCompactSkySettings(DrawContext c,int mx,int my){
+        if(selectedFeature<0||selectedFeature>=visibleFeatures.size()||visibleFeatures.get(selectedFeature).id()!=19)return;
+        int px=layout.x+GAP,py=layout.contentY,pw=layout.width-GAP*2,ph=layout.contentHeight;
+        RoundedRect.fill(c,px,py,pw,ph,9,0xF20A0E16);
+        RoundedRect.border(c,px,py,pw,ph,9,1,Theme.brightAccentColor(),Theme.PANEL);
+        drawText(c,"CUSTOM SKY",px+12,py+12,Theme.accentColor(),pw-72);
+        RoundedRect.fill(c,px+pw-54,py+7,44,24,6,Theme.CARD_HOVER);
+        drawCentered(c,"НАЗАД",px+pw-32,py+15,Theme.TEXT);
+        int contentTop=py+42,contentBottom=py+ph-8;
+        c.enableScissor(px+6,contentTop,px+pw-6,contentBottom);
+        try{
+            int y=contentTop-settingsScroll;
+            drawSettingLabel(c,"Состояние CustomSky",px+12,y+2,pw-24);
+            drawToggle(c,19,px+pw-54,y-3,ModConfig.customSkyEnabled,false);
+            drawSettingLabel(c,"Режим: "+CustomSkyRenderer.modeName(),px+12,y+34,pw-24);
+            RoundedRect.border(c,px+10,y+52,pw-20,24,6,1,Theme.BORDER,Theme.CARD);
+            drawCentered(c,"Сменить режим",px+pw/2,y+60,Theme.TEXT);
+            drawSettingLabel(c,"Качество: "+(ModConfig.skyQuality==0?"LOW":ModConfig.skyQuality==1?"MEDIUM":"HIGH"),px+12,y+84,pw-24);
+            RoundedRect.border(c,px+10,y+102,pw-20,24,6,1,Theme.BORDER,Theme.CARD);
+            drawCentered(c,"Сменить качество",px+pw/2,y+110,Theme.TEXT);
+            drawSettingLabel(c,"Интенсивность: "+(int)Math.round(ModConfig.skyIntensity*100)+"%",px+12,y+134,pw-24);
+            drawSlider(c,px+10,y+152,pw-20,ModConfig.skyIntensity,0,1,5);
+            drawSettingLabel(c,"Яркость: "+String.format(java.util.Locale.ROOT,"%.2fx",ModConfig.skyBrightness),px+12,y+174,pw-24);
+            drawSlider(c,px+10,y+192,pw-20,(ModConfig.skyBrightness-0.5)/1.5,0,1,7);
+            drawSettingLabel(c,"Насыщенность: "+(int)Math.round(ModConfig.skySaturation*100)+"%",px+12,y+214,pw-24);
+            drawSlider(c,px+10,y+232,pw-20,ModConfig.skySaturation/2.0,0,1,8);
+            drawSettingLabel(c,"Луна: "+(ModConfig.skyMoonStyle==0?"Обычная":ModConfig.skyMoonStyle==1?"Клевер":"Глаз"),px+12,y+254,pw-24);
+            RoundedRect.border(c,px+10,y+272,pw-20,24,6,1,Theme.BORDER,Theme.CARD);
+            drawCentered(c,"Сменить луну",px+pw/2,y+280,Theme.TEXT);
+            drawSettingLabel(c,"Солнце: "+(ModConfig.skySunStyle==0?"Обычное":"Глаз"),px+12,y+302,pw-24);
+            RoundedRect.border(c,px+10,y+320,pw-20,24,6,1,Theme.BORDER,Theme.CARD);
+            drawCentered(c,"Сменить солнце",px+pw/2,y+328,Theme.TEXT);
+            String[] cloverColors={"Зелёный","Фиолетовый","Красный","Синий","Золотой","Розовый"};
+            drawSettingLabel(c,"Цвет клевера: "+cloverColors[ModConfig.skyCloverColor],px+12,y+350,pw-24);
+            RoundedRect.border(c,px+10,y+368,pw-20,24,6,1,Theme.BORDER,Theme.CARD);
+            drawCentered(c,"Сменить цвет",px+pw/2,y+376,Theme.TEXT);
+            drawSettingLabel(c,"Скорость Aurora: "+String.format(java.util.Locale.ROOT,"%.2fx",ModConfig.auroraSpeed),px+12,y+394,pw-24);
+            drawSlider(c,px+10,y+412,pw-20,(ModConfig.auroraSpeed-0.25)/2.25,0,1,9);
+        }finally{c.disableScissor();}
+        int max=Math.max(0,440-(ph-50));
+        if(max>0)drawScrollbar(c,px+pw-5,contentTop,Math.max(1,contentBottom-contentTop),440,settingsScroll,Theme.accentColor());
+    }
+    private void setCompactSkySlider(int id,double mouseX){
+        int px=layout.x+GAP,pw=layout.width-GAP*2,x=px+10,w=pw-20;
+        double ratio=clamp((mouseX-(x+6.0))/Math.max(1,w-12),0,1);
+        if(id==5)ModConfig.skyIntensity=ratio;
+        else if(id==7)ModConfig.skyBrightness=0.5+ratio*1.5;
+        else if(id==8)ModConfig.skySaturation=ratio*2.0;
+        else if(id==9)ModConfig.auroraSpeed=0.25+ratio*2.25;
     }
     private void drawSettingLabel(DrawContext c,String label,int x,int y,int w){drawText(c,label,x,y,Theme.TEXT_DIM,w);}
     private void drawSlider(DrawContext c,int x,int y,int w,double value,double min,double max,int id){
@@ -358,7 +439,7 @@ public final class BlackCloverScreen extends Screen {
         RoundedRect.fill(c,center-knobSize/2,trackY-knobSize/2,knobSize,knobSize,knobSize/2,Theme.accentColor());
         RoundedRect.fill(c,center-3,trackY-3,6,6,3,Theme.TEXT);
         int valueText=(int)Math.round(value*100);
-        String val=id==0?valueText+"%":valueText+"%";
+        String val=id==9?String.format(java.util.Locale.ROOT,"%.2fx",0.25+clamp(value,0,1)*2.25):valueText+"%";
         RoundedRect.fill(c,x+trackW-38,y-1,38,14,5,Theme.CARD_HOVER);
         drawCentered(c,val,x+trackW-19,y+2,Theme.TEXT);
     }
@@ -444,8 +525,8 @@ public final class BlackCloverScreen extends Screen {
     private void setSliderValue(int id,double mouseX){
         int x=layout.settingsViewportX+12,w=layout.settingsViewportWidth-24;
         double ratio=clamp((mouseX-(x+6.0))/Math.max(1,w-12),0,1);
-        if(id==0)ModConfig.menuOpacity=0.72+ratio*0.28;else if(id==1)ModConfig.backgroundDim=ratio*0.75;else if(id==2)ModConfig.fullbrightBrightness=(int)Math.round(ratio*100);else if(id==3)ModConfig.zoomDefault=1.5+ratio*8.5;else if(id==4)ModConfig.zoomSpeed=1+ratio*19;else if(id==5)ModConfig.skyIntensity=ratio;
-        ModConfig.save();
+        if(id==0)ModConfig.menuOpacity=0.72+ratio*0.28;else if(id==1)ModConfig.backgroundDim=ratio*0.75;else if(id==2)ModConfig.fullbrightBrightness=(int)Math.round(ratio*100);else if(id==3)ModConfig.zoomDefault=1.5+ratio*8.5;else if(id==4)ModConfig.zoomSpeed=1+ratio*19;else if(id==5)ModConfig.skyIntensity=ratio;else if(id==7)ModConfig.skyBrightness=0.5+ratio*1.5;else if(id==8)ModConfig.skySaturation=ratio*2.0;else if(id==6)ModConfig.entityAnimationIntensity=ratio;else if(id==9)ModConfig.auroraSpeed=0.25+ratio*2.25;
+        if(id!=6)ModConfig.save();
     }
     private void renderShapeTest(DrawContext c){
         int x=layout.x+20,y=layout.y+20,w=Math.min(420,layout.width-40),h=Math.min(240,layout.height-40);
@@ -485,6 +566,22 @@ public final class BlackCloverScreen extends Screen {
         }
         if(themeDropdown){if(button==0){int x=clamp(themeMenuX,4,Math.max(4,width-194)),y=layout.y+48;for(int i=0;i<Theme.Preset.values().length;i++){int col=i/10,row=i%10;if(inside(mx,my,x+4+col*92,y+3+row*18,92,18)){Theme.select(Theme.Preset.values()[i]);ModConfig.accentTheme=i;ModConfig.accentHex=String.format(java.util.Locale.ROOT,"#%06X",Theme.accentColor()&0xFFFFFF);ModConfig.save();themeDropdown=false;return true;}}}themeDropdown=false;return true;}
         if(profileDropdown){if(button==0){int x=layout.centerX+110,y=layout.y+48;if(inside(mx,my,x,y+22,130,20)){profileModal=true;profileDropdown=false;return true;}if(inside(mx,my,x,y+40,130,20)){profileModal=true;profileName=selectedProfile;profileDropdown=false;return true;}if(inside(mx,my,x,y+58,130,20)){if(!selectedProfile.isEmpty())CloverProfiles.delete(selectedProfile);profileDropdown=false;return true;}}profileDropdown=false;return true;}
+        if(compactFeatureSettings&&button==0){
+            int px=layout.x+GAP,py=layout.contentY,pw=layout.width-GAP*2;
+            if(inside(mx,my,px+pw-58,py+4,54,30)){compactFeatureSettings=false;compactSkySlider=false;return true;}
+            int y=py+42-settingsScroll;
+            if(inside(mx,my,px+pw-60,y-5,54,28)){visibleFeatures.get(selectedFeature).setEnabled(!ModConfig.customSkyEnabled);return true;}
+            if(inside(mx,my,px+10,y+52,pw-20,24)){Modules.CUSTOM_SKY.cycleMode();return true;}
+            if(inside(mx,my,px+10,y+102,pw-20,24)){Modules.CUSTOM_SKY.cycleQuality();return true;}
+            if(inside(mx,my,px+10,y+152,pw-20,18)){compactSkySlider=true;compactSkySliderId=5;setCompactSkySlider(5,mx);return true;}
+            if(inside(mx,my,px+10,y+192,pw-20,18)){compactSkySlider=true;compactSkySliderId=7;setCompactSkySlider(7,mx);return true;}
+            if(inside(mx,my,px+10,y+232,pw-20,18)){compactSkySlider=true;compactSkySliderId=8;setCompactSkySlider(8,mx);return true;}
+            if(inside(mx,my,px+10,y+272,pw-20,24)){ModConfig.skyMoonStyle=(ModConfig.skyMoonStyle+1)%3;ModConfig.skyCloverMoonEnabled=ModConfig.skyMoonStyle==1;ModConfig.save();return true;}
+            if(inside(mx,my,px+10,y+320,pw-20,24)){ModConfig.skySunStyle=(ModConfig.skySunStyle+1)%2;ModConfig.save();return true;}
+            if(inside(mx,my,px+10,y+368,pw-20,24)){ModConfig.skyCloverColor=(ModConfig.skyCloverColor+1)%6;ModConfig.save();return true;}
+            if(inside(mx,my,px+10,y+412,pw-20,18)){compactSkySlider=true;compactSkySliderId=9;setCompactSkySlider(9,mx);return true;}
+            return true;
+        }
         if(button==0){
             for(int i=0;i<TABS.length;i++){int ty=layout.sidebarViewportY+i*(layout.tabHeight+4)-sidebarScroll;if(inside(mx,my,layout.sidebarViewportX,ty,layout.sidebarViewportWidth,layout.tabHeight)){tabScrollOffsets[selectedTab]=scrollOffset;selectedTab=i;selectedFeature=-1;scrollOffset=tabScrollOffsets[i];refreshFeatures();calculateRightContent();return true;}}
             int right=layout.compact?layout.x+layout.width-GAP:layout.settingsX+layout.settingsWidth,top=layout.y+GAP;
@@ -525,7 +622,7 @@ public final class BlackCloverScreen extends Screen {
                     }
                     if(inside(mx,my,rx,ry+357,rw,24)){ModConfig.showBounds=!ModConfig.showBounds;ModConfig.save();return true;}
                     if(inside(mx,my,rx,ry+389,rw,24)){shapeTest=!shapeTest;return true;}
-                }else if(inside(mx,my,rx+rw-42,ry+76,48,28)){CloverFeature f=visibleFeatures.get(selectedFeature);f.setEnabled(!f.enabled());return true;}
+                }else if(inside(mx,my,rx+rw-42,ry+(visibleFeatures.get(selectedFeature).id()==19?42:76),48,28)){CloverFeature f=visibleFeatures.get(selectedFeature);f.setEnabled(!f.enabled());return true;}
                 else if(selectedFeature>=0){
                     CloverFeature f=visibleFeatures.get(selectedFeature);
                     if(f.id()==17){
@@ -541,9 +638,18 @@ public final class BlackCloverScreen extends Screen {
                         if(inside(mx,my,rx+rw-46,ry+328,48,28)){ModConfig.zoomSensitivity=!ModConfig.zoomSensitivity;ModConfig.save();return true;}
                         if(inside(mx,my,rx+rw-46,ry+372,48,28)){ModConfig.zoomSmoothCamera=!ModConfig.zoomSmoothCamera;ModConfig.save();return true;}
                                   }else if(f.id()==19){
-                        if(inside(mx,my,rx,ry+184,rw,24)){Modules.CUSTOM_SKY.cycleMode();return true;}
-                        if(inside(mx,my,rx,ry+238,rw,24)){Modules.CUSTOM_SKY.cycleQuality();return true;}
-                        if(inside(mx,my,rx+8,ry+288,rw-16,16)){draggingSlider=5;setSliderValue(5,mx);return true;}
+                        if(inside(mx,my,rx,ry+106,rw,24)){Modules.CUSTOM_SKY.cycleMode();return true;}
+                        if(inside(mx,my,rx,ry+160,rw,24)){Modules.CUSTOM_SKY.cycleQuality();return true;}
+                        if(inside(mx,my,rx+8,ry+210,rw-16,16)){draggingSlider=5;setSliderValue(5,mx);return true;}
+                        if(inside(mx,my,rx+8,ry+246,rw-16,16)){draggingSlider=7;setSliderValue(7,mx);return true;}
+                        if(inside(mx,my,rx+8,ry+282,rw-16,16)){draggingSlider=8;setSliderValue(8,mx);return true;}
+                        if(inside(mx,my,rx,ry+322,rw,24)){ModConfig.skyMoonStyle=(ModConfig.skyMoonStyle+1)%3;ModConfig.skyCloverMoonEnabled=ModConfig.skyMoonStyle==1;ModConfig.save();return true;}
+                        if(inside(mx,my,rx,ry+370,rw,24)){ModConfig.skySunStyle=(ModConfig.skySunStyle+1)%2;ModConfig.save();return true;}
+                        if(inside(mx,my,rx,ry+418,rw,24)){ModConfig.skyCloverColor=(ModConfig.skyCloverColor+1)%6;ModConfig.save();return true;}
+                        if(inside(mx,my,rx+8,ry+454,rw-16,16)){draggingSlider=9;setSliderValue(9,mx);return true;}
+                    }else if(f.id()==20){
+                        if(inside(mx,my,rx,ry+184,rw,24)){Modules.ENTITY_ANIMATIONS.cycleMode();return true;}
+                        if(inside(mx,my,rx+8,ry+238,rw-16,16)){draggingSlider=6;setSliderValue(6,mx);return true;}
                     }
                 }
             }
@@ -553,6 +659,7 @@ public final class BlackCloverScreen extends Screen {
     }
     @Override public boolean mouseScrolled(double mx,double my,double horizontal,double vertical){
         if(layout==null)layout=new UiLayout(width,height);
+        if(compactFeatureSettings){int px=layout.x+GAP,py=layout.contentY,pw=layout.width-GAP*2,ph=layout.contentHeight;if(inside(mx,my,px,py,pw,ph)){settingsScroll=clamp(settingsScroll-(int)Math.round(vertical*24),0,Math.max(0,440-(ph-50)));return true;}}
         if(inside(mx,my,layout.sidebarViewportX,layout.sidebarViewportY,layout.sidebarViewportWidth,layout.sidebarViewportHeight)){int max=Math.max(0,TABS.length*(layout.tabHeight+4)-layout.sidebarViewportHeight);sidebarScroll=clamp(sidebarScroll-(int)Math.round(vertical*28),0,max);return true;}
         if(inside(mx,my,layout.centerViewportX,layout.centerViewportY,layout.centerViewportWidth,layout.centerViewportHeight)){int max=Math.max(0,listContentHeight-layout.centerViewportHeight);scrollOffset=clamp(scrollOffset-(int)Math.round(vertical*28),0,max);tabScrollOffsets[selectedTab]=scrollOffset;return true;}
         if(!layout.compact&&inside(mx,my,layout.settingsViewportX,layout.settingsViewportY,layout.settingsViewportWidth,layout.settingsViewportHeight)){settingsScroll=clamp(settingsScroll-(int)(vertical*24),0,Math.max(0,rightContentHeight-layout.settingsViewportHeight));return true;}
@@ -560,6 +667,7 @@ public final class BlackCloverScreen extends Screen {
     }
     @Override public boolean mouseDragged(double mx,double my,int button,double dx,double dy){
         mouseXCache=mx;mouseYCache=my;
+        if(button==0&&compactSkySlider){setCompactSkySlider(compactSkySliderId,mx);return true;}
         if(button==0&&draggingSlider>=0){setSliderValue(draggingSlider,mx);return true;}
         if(button==0&&draggingListScrollbar){
             int vh=layout.centerViewportHeight,thumb=Math.max(18,vh*vh/Math.max(1,listContentHeight)),track=Math.max(1,vh-thumb);
@@ -574,11 +682,13 @@ public final class BlackCloverScreen extends Screen {
         return super.mouseDragged(mx,my,button,dx,dy);
     }
     @Override public boolean mouseReleased(double mx,double my,int button){
-        if(button==0&&draggingSlider>=0){draggingSlider=-1;return true;}
+        if(button==0&&compactSkySlider){ModConfig.save();compactSkySlider=false;compactSkySliderId=-1;return true;}
+        if(button==0&&draggingSlider>=0){if(draggingSlider==6)ModConfig.save();draggingSlider=-1;return true;}
         if(button==0&&draggingListScrollbar){draggingListScrollbar=false;return true;}
         if(button==0){
             if(!touchScrolling&&pendingRow>=0&&pendingRow<visibleFeatures.size()){
                 selectedFeature=pendingRow;calculateRightContent();
+                compactFeatureSettings=layout.compact&&visibleFeatures.get(pendingRow).id()==19;settingsScroll=0;
                 if(pendingRowToggle){CloverFeature feature=visibleFeatures.get(pendingRow);feature.setEnabled(!feature.enabled());}
             }
             pendingRow=-1;pendingRowToggle=false;
@@ -589,7 +699,7 @@ public final class BlackCloverScreen extends Screen {
     @Override public boolean keyPressed(int key,int scan,int mods){
         if(profileModal){if(key==GLFW.GLFW_KEY_ESCAPE){profileModal=false;return true;}if(key==GLFW.GLFW_KEY_BACKSPACE&&!profileName.isEmpty()){profileName=profileName.substring(0,profileName.length()-1);return true;}if(key==GLFW.GLFW_KEY_ENTER){if(CloverProfiles.save(profileName))selectedProfile=profileName;return true;}}
         if(searchFocused){if(key==GLFW.GLFW_KEY_ESCAPE){searchFocused=false;return true;}if(key==GLFW.GLFW_KEY_BACKSPACE&&!search.isEmpty()){search=search.substring(0,search.length()-1);refreshFeatures();return true;}if(key==GLFW.GLFW_KEY_ENTER){searchFocused=false;return true;}}
-        if(key==GLFW.GLFW_KEY_ESCAPE){close();return true;}
+        if(key==GLFW.GLFW_KEY_ESCAPE){if(compactFeatureSettings){compactFeatureSettings=false;compactSkySlider=false;return true;}close();return true;}
         if(layout!=null){int max=Math.max(0,listContentHeight-layout.centerViewportHeight);if(key==GLFW.GLFW_KEY_UP){scrollOffset=clamp(scrollOffset-28,0,max);return true;}if(key==GLFW.GLFW_KEY_DOWN){scrollOffset=clamp(scrollOffset+28,0,max);return true;}if(key==GLFW.GLFW_KEY_PAGE_UP){scrollOffset=clamp(scrollOffset-layout.centerViewportHeight,0,max);return true;}if(key==GLFW.GLFW_KEY_PAGE_DOWN){scrollOffset=clamp(scrollOffset+layout.centerViewportHeight,0,max);return true;}if(key==GLFW.GLFW_KEY_HOME){scrollOffset=0;return true;}if(key==GLFW.GLFW_KEY_END){scrollOffset=max;return true;}}
         return super.keyPressed(key,scan,mods);
     }
