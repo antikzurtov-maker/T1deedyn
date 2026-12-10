@@ -9,17 +9,17 @@ s = mod.read_text()
 s = s.replace("public int autoBerryScanIntervalTicks = 3;", "public int autoBerryScanIntervalTicks = 1;")
 s = s.replace("public int autoBerryActionDelayMs = 90;", "public int autoBerryActionDelayMs = 75;")
 s = s.replace("public int autoBerryMaxActionsPerScan = 2;", "public int autoBerryMaxActionsPerScan = 1;")
-s = s.replace("public int autoBerryToggleKeyCode = 296; // GLFW F7", "public int autoBerryToggleKeyCode = 296; // GLFW F7\\n    public int autoBerryVerticalRange = 2;")
+s = s.replace("public int autoBerryToggleKeyCode = 296; // GLFW F7", "public int autoBerryToggleKeyCode = 296; // GLFW F7" + chr(10) + "    public int autoBerryVerticalRange = 2;")
 mod.write_text(s)
 
 cfg = root / "config/ConfigManager.java"
 s = cfg.read_text()
-s = s.replace("CONFIG.autoBerryMaxActionsPerScan = Math.max(1, Math.min(4, CONFIG.autoBerryMaxActionsPerScan));", "CONFIG.autoBerryMaxActionsPerScan = Math.max(1, Math.min(4, CONFIG.autoBerryMaxActionsPerScan));\\n            CONFIG.autoBerryVerticalRange = Math.max(1, Math.min(6, CONFIG.autoBerryVerticalRange));")
-s = s.replace("if (CONFIG.hudToggleKeyCode == CONFIG.autoClickerToggleKeyCode) {", "if (CONFIG.autoBerryToggleKeyCode == CONFIG.autoClickerToggleKeyCode || CONFIG.autoBerryToggleKeyCode == CONFIG.hudToggleKeyCode) CONFIG.autoBerryToggleKeyCode = 296;\\n            if (CONFIG.hudToggleKeyCode == CONFIG.autoClickerToggleKeyCode) {")
+s = s.replace("CONFIG.autoBerryMaxActionsPerScan = Math.max(1, Math.min(4, CONFIG.autoBerryMaxActionsPerScan));", "CONFIG.autoBerryMaxActionsPerScan = Math.max(1, Math.min(4, CONFIG.autoBerryMaxActionsPerScan));" + chr(10) + "            CONFIG.autoBerryVerticalRange = Math.max(1, Math.min(6, CONFIG.autoBerryVerticalRange));")
+s = s.replace("if (CONFIG.hudToggleKeyCode == CONFIG.autoClickerToggleKeyCode) {", "if (CONFIG.autoBerryToggleKeyCode == CONFIG.autoClickerToggleKeyCode || CONFIG.autoBerryToggleKeyCode == CONFIG.hudToggleKeyCode) CONFIG.autoBerryToggleKeyCode = 296;" + chr(10) + "            if (CONFIG.hudToggleKeyCode == CONFIG.autoClickerToggleKeyCode) {")
 cfg.write_text(s)
 
 berry = root / "modules/AutoBerry.java"
-s = berry.read_text().replace("int minY = origin.getY() - 2;\\n        int maxY = origin.getY() + 2;", "int verticalRange = Math.max(1, Math.min(6, config.autoBerryVerticalRange));\\n        int minY = origin.getY() - verticalRange;\\n        int maxY = origin.getY() + verticalRange;")
+s = berry.read_text().replace("int minY = origin.getY() - 2;" + chr(10) + "        int maxY = origin.getY() + 2;", "int verticalRange = Math.max(1, Math.min(6, config.autoBerryVerticalRange));" + chr(10) + "        int minY = origin.getY() - verticalRange;" + chr(10) + "        int maxY = origin.getY() + verticalRange;")
 berry.write_text(s)
 
 ui = root / "gui/MainScreen.java"
