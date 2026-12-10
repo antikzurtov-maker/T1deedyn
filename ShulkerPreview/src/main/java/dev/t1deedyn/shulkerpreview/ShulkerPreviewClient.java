@@ -10,7 +10,7 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ContainerComponent;
 import net.minecraft.component.type.LoreComponent;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.ItemTags;
+import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.text.Text;
 import net.minecraft.util.collection.DefaultedList;
@@ -68,7 +68,7 @@ public final class ShulkerPreviewClient implements ClientModInitializer {
         if (y + PANEL_HEIGHT > client.getWindow().getScaledHeight() - 4) y = mouseY - PANEL_HEIGHT - 12;
         x = Math.max(4, x);
         y = Math.max(4, y);
-        int height = prices.isEmpty() ? PANEL_HEIGHT - 18 : PANEL_HEIGHT;
+        int height = PANEL_HEIGHT;
 
         drawPanel(context, x, y, PANEL_WIDTH, height);
         context.drawText(client.textRenderer, Text.literal("СОДЕРЖИМОЕ ШАЛКЕРА")
@@ -90,12 +90,12 @@ public final class ShulkerPreviewClient implements ClientModInitializer {
 
         if (!prices.isEmpty()) {
             context.fill(x + 8, y + 83, x + PANEL_WIDTH - 8, y + 84, 0x665B4B7C);
-            String priceLine = prices.get(0);
+            String priceLine = prices.isEmpty() ? "не найдена в описании" : stripPriceLabel(prices.get(0));
             if (client.textRenderer.getWidth(priceLine) > PANEL_WIDTH - 20) {
                 priceLine = client.textRenderer.trimToWidth(priceLine, PANEL_WIDTH - 22);
             }
             context.drawText(client.textRenderer, Text.literal("Цена: ").styled(s -> s.withColor(0xB9A7E8))
-                    .append(Text.literal(priceLine).styled(s -> s.withColor(0xFFD66E))),
+                    .append(Text.literal(priceLine).styled(s -> s.withColor(prices.isEmpty() ? 0xFF9A76 : 0xFFD66E))),
                     x + 9, y + 91, 0xFFFFFF, false);
         }
     }
@@ -107,7 +107,7 @@ public final class ShulkerPreviewClient implements ClientModInitializer {
         context.fill(x + 2, y + 2, x + width - 2, y + 3, 0xFF4B3B6C);
     }
 
-    private static List<String> findPriceLines(ItemStack stack) {
+    private static String stripPriceLabel(String line) {\n        return line.replaceFirst("(?iu)^.*?(?:цена|стоимость|price)\\\\s*[:：-]?\\\\s*", "").trim();\n    }\n\n    private static List<String> findPriceLines(ItemStack stack) {
         LoreComponent lore = stack.get(DataComponentTypes.LORE);
         if (lore == null) return List.of();
         List<String> result = new ArrayList<>();
