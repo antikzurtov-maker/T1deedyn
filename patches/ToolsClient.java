@@ -44,7 +44,7 @@ public final class ToolsClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             // Some launchers do not reliably enqueue KeyBinding presses. Keep the
             // registered binding, and add an edge-triggered physical X fallback.
-            boolean physicalXDown = client.getWindow().isFocused()
+            boolean physicalXDown = client.isWindowFocused()
                     && GLFW.glfwGetKey(client.getWindow().getHandle(), GLFW.GLFW_KEY_X) == GLFW.GLFW_PRESS;
             if (!capturingModKeybind && physicalXDown && !wasPhysicalXDown) {
                 handleMenuToggle(client);
