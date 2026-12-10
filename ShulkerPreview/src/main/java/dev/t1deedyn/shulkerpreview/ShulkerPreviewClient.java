@@ -9,8 +9,9 @@ import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ContainerComponent;
 import net.minecraft.component.type.LoreComponent;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
-import net.minecraft.registry.tag.ItemTags;
+import net.minecraft.block.ShulkerBoxBlock;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.text.Text;
 import net.minecraft.util.collection.DefaultedList;
@@ -53,7 +54,7 @@ public final class ShulkerPreviewClient implements ClientModInitializer {
         Slot slot = ((HandledScreenAccessor) screen).shulkerpreview$getFocusedSlot();
         if (slot == null || !slot.hasStack()) return;
         ItemStack hovered = slot.getStack();
-        if (!hovered.isIn(ItemTags.SHULKER_BOXES)) return;
+        if (!(hovered.getItem() instanceof BlockItem blockItem) || !(blockItem.getBlock() instanceof ShulkerBoxBlock)) return;
 
         ContainerComponent container = hovered.get(DataComponentTypes.CONTAINER);
         if (container == null) return;
@@ -83,7 +84,7 @@ public final class ShulkerPreviewClient implements ClientModInitializer {
             ItemStack item = contents.get(index);
             if (!item.isEmpty()) {
                 context.drawItem(item, itemX, itemY);
-                context.drawStackOverlay(client.textRenderer, item, itemX, itemY);
+                context.drawItemInSlot(client.textRenderer, item, itemX, itemY);
             }
         }
 
