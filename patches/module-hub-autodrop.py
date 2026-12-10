@@ -324,6 +324,12 @@ ds = ds.replace('Map.entry("палка", "minecraft:stick"),', 'Map.entry("па�
 drop.write_text(ds)
 
 # Localized module label and metadata.
+# Mark this feature release distinctly in the mod metadata and JAR version.
+props = Path("T1deedynToolsBuild/gradle.properties")
+ps = props.read_text()
+ps = re.sub(r"(?m)^mod_version=.*$", "mod_version=0.2.0", ps)
+props.write_text(ps)
+
 meta = Path("T1deedynToolsBuild/src/main/resources/fabric.mod.json")
 data = json.loads(meta.read_text())
 data["name"] = "PvE_BoTiK"
