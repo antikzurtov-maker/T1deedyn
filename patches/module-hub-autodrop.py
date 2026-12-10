@@ -262,21 +262,8 @@ s = s.replace("        GuiDraw.panel(context, panelX, panelY, PANEL_W, PANEL_H);
         GuiDraw.panel(context, panelX, panelY, PANEL_W, PANEL_H);""")
 s = s.replace('context.drawText(textRenderer, "1.21.0  •  Fabric  •  PvE_BoTiK", panelX + 230, panelY + 18, 0xFF9B91A8, false);',
               'context.drawText(textRenderer, "Minecraft 1.21.0  •  Fabric", panelX + 300, panelY + 18, 0xFF9B91A8, false);')
-old_title = '        if (page == 1) {'
-title = """        String pageTitle = switch (page) {
-            case 0 -> "МОДУЛИ ФАРМА";
-            case 1 -> "ТАЙМЕРЫ";
-            case 2 -> "ПРОФИЛИ";
-            case 3 -> "НАСТРОЙКИ";
-            case 4 -> "АВТОКЛИКЕР";
-            case 5 -> "АВТОСБОР ЯГОД";
-            case 6 -> "АВТОДРОП";
-            default -> "PvE_BoTiK";
-        };
-        int pageTitleWidth = textRenderer.getWidth(pageTitle);
-        context.drawText(textRenderer, pageTitle, panelX + (PANEL_W - pageTitleWidth) / 2, panelY + 78, 0xFFBDA5E8, false);
-"""
-s = s.replace(old_title, title + old_title)
+# Extend the title switch already injected by the background patch; do not declare it twice.
+s = s.replace('case 2 -> "ПРОФИЛИ"; default -> "НАСТРОЙКИ HUD";', 'case 2 -> "ПРОФИЛИ"; case 4 -> "АВТОКЛИКЕР"; case 5 -> "АВТОСБОР ЯГОД"; case 6 -> "АВТОДРОП"; default -> "НАСТРОЙКИ HUD";')
 s = s.replace('        if (capturingBind != 0) context.drawText', '        if (page == 0) context.drawText(textRenderer, "Выбери модуль, чтобы открыть отдельные настройки.", panelX + 20, panelY + 318, 0xFF9B91A8, false);\n        if (page == 6) context.drawText(textRenderer, "Можно вводить русское название или ID minecraft:item.", panelX + 20, panelY + 416, 0xFF9B91A8, false);\n        if (capturingBind != 0) context.drawText')
 
 # Add no-blur background override and star points outside the panel.
