@@ -41,4 +41,12 @@ s = s.replace("""        context.drawText(textRenderer, "1.21.0  •  Fabric  �
         String pageTitle = switch (page) { case 0 -> "ФАРМ И АВТОДЕЙСТВИЯ"; case 1 -> "МУЛЬТИТАЙМЕРЫ"; case 2 -> "ПРОФИЛИ"; default -> "НАСТРОЙКИ HUD"; };
         context.drawText(textRenderer, pageTitle, panelX + 18, panelY + 78, 0xFFBDA5E8, false);""")
 ui.write_text(s)
+
+# Child screens must also leave the world unobscured.
+for name in ("TimerEditorScreen.java", "ProfileEditorScreen.java", "HudPositionScreen.java"):
+    path = root / "gui" / name
+    s = path.read_text()
+    s = s.replace("        context.fill(0, 0, width, height, 0xCC08050D);" + chr(10), "")
+    s = s.replace("        context.fill(0, 0, width, height, 0xDD08050D);" + chr(10), "")
+    path.write_text(s)
 PY
