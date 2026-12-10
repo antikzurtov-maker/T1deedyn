@@ -3,7 +3,7 @@
   "id": "shulkerpreview",
   "version": "${version}",
   "name": "ShulkerPreview",
-  "description": "Client-side shulker box contents preview with FunTime auction price detection.",
+  "description": "Client-side shulker contents preview with a custom tooltip for Minecraft 1.21.0.",
   "authors": ["T1deedyn"],
   "license": "MIT",
   "environment": "client",
