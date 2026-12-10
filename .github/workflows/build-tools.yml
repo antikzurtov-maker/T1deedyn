@@ -35,6 +35,8 @@ jobs:
           tar -xzf source.tar.gz -C T1deedynToolsBuild
           test -f T1deedynToolsBuild/build.gradle
           test -f T1deedynToolsBuild/src/main/resources/fabric.mod.json
+          mkdir -p T1deedynToolsBuild/src/main/java/com/t1deedyn/tools/client
+          cp patches/ToolsClient.java T1deedynToolsBuild/src/main/java/com/t1deedyn/tools/client/ToolsClient.java
 
       - name: Build mod
         working-directory: T1deedynToolsBuild
