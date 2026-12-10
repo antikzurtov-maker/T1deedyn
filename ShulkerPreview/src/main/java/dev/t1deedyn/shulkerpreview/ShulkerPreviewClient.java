@@ -18,7 +18,7 @@ import net.minecraft.util.collection.DefaultedList;
 
 import java.util.Locale;
 
-// Client-only preview renderer for shulker inventory and auction listings.
+// Client-only preview renderer for shulker inventory and auction listings in 1.21.0.
 public final class ShulkerPreviewClient implements ClientModInitializer {
     private static boolean enabled = true;
     private static final int PANEL_WIDTH = 184;
