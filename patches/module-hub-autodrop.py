@@ -70,7 +70,7 @@ public final class AutoDrop {
         long now = System.currentTimeMillis();
         if (now < nextDropAt) return;
         for (Slot slot : client.player.playerScreenHandler.slots) {
-            if (slot.inventory != client.player.getInventory() || !slot.hasStack()) continue;
+            if (slot.id < 9 || slot.id > 44 || slot.inventory != client.player.getInventory() || !slot.hasStack()) continue;
             ItemStack stack = slot.getStack();
             if (!matches(stack, config.autoDropItems)) continue;
             client.interactionManager.clickSlot(client.player.playerScreenHandler.syncId, slot.id, 1,
