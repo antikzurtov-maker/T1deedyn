@@ -2,6 +2,102 @@ from pathlib import Path
 import re, json
 
 base = Path("T1deedynToolsBuild/src/main/java/com/t1deedyn/tools")
+
+# Add persistent AutoDrop settings for existing config files.
+config_file = base / "config/ModConfig.java"
+config_text = config_file.read_text()
+if "autoDropItems" not in config_text:
+    pos = config_text.rfind("}")
+    config_text = config_text[:pos] + """
+    public boolean autoDropEnabled = false;
+    public int autoDropDelayMs = 200;
+    public java.util.List<String> autoDropItems = new java.util.ArrayList<>();
+""" + config_text[pos:]
+config_file.write_text(config_text)
+
+# Implement explicit allowlist dropping. It never acts with a GUI/container open.
+drop = base / "modules/AutoDrop.java"
+drop.parent.mkdir(parents=True, exist_ok=True)
+drop.write_text(r'''package com.t1deedyn.tools.modules;
+
+import com.t1deedyn.tools.config.ConfigManager;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.item.ItemStack;
+import net.minecraft.registry.Registries;
+import net.minecraft.screen.slot.Slot;
+import net.minecraft.screen.slot.SlotActionType;
+import java.util.Locale;
+import java.util.Map;
+
+public final class AutoDrop {
+    private static final Map<String, String> RU = Map.ofEntries(
+        Map.entry("камень", "minecraft:stone"),
+        Map.entry("булыжник", "minecraft:cobblestone"),
+        Map.entry("земля", "minecraft:dirt"),
+        Map.entry("дерн", "minecraft:grass_block"),
+        Map.entry("дёрн", "minecraft:grass_block"),
+        Map.entry("песок", "minecraft:sand"),
+        Map.entry("красный песок", "minecraft:red_sand"),
+        Map.entry("гравий", "minecraft:gravel"),
+        Map.entry("незерак", "minecraft:netherrack"),
+        Map.entry("глубинный сланец", "minecraft:deepslate"),
+        Map.entry("андезит", "minecraft:andesite"),
+        Map.entry("диорит", "minecraft:diorite"),
+        Map.entry("гранит", "minecraft:granite"),
+        Map.entry("палка", "minecraft:stick"),
+        Map.entry("уголь", "minecraft:coal"),
+        Map.entry("стекло", "minecraft:glass"),
+        Map.entry("глина", "minecraft:clay_ball"),
+        Map.entry("семена", "minecraft:wheat_seeds")
+    );
+    private static long nextDropAt;
+    private AutoDrop() {}
+
+    public static void tick(MinecraftClient client) {
+        var c = ConfigManager.CONFIG;
+        if (!c.autoDropEnabled || c.autoDropItems == null || c.autoDropItems.isEmpty()) return;
+        if (client.player == null || client.world == null || client.interactionManager == null) return;
+        if (client.currentScreen != null || client.player.currentScreenHandler != client.player.playerScreenHandler) return;
+        long now = System.currentTimeMillis();
+        if (now < nextDropAt) return;
+        for (Slot slot : client.player.playerScreenHandler.slots) {
+            if (slot.id < 9 || slot.id > 44 || slot.inventory != client.player.getInventory() || !slot.hasStack()) continue;
+            ItemStack stack = slot.getStack();
+            if (!matches(stack, c.autoDropItems)) continue;
+            client.interactionManager.clickSlot(client.player.playerScreenHandler.syncId, slot.id, 1,
+                    SlotActionType.THROW, client.player);
+            nextDropAt = now + Math.max(100, c.autoDropDelayMs);
+            return;
+        }
+    }
+
+    private static boolean matches(ItemStack stack, java.util.List<String> configured) {
+        var itemId = Registries.ITEM.getId(stack.getItem());
+        String id = itemId.toString().toLowerCase(Locale.ROOT);
+        String path = itemId.getPath().toLowerCase(Locale.ROOT);
+        String display = stack.getName().getString().trim().toLowerCase(Locale.ROOT);
+        for (String raw : configured) {
+            if (raw == null || raw.isBlank()) continue;
+            String query = raw.trim().toLowerCase(Locale.ROOT);
+            String alias = RU.get(query);
+            if (query.equals(id) || query.equals(path) || (alias != null && alias.equals(id)) || query.equals(display)) return true;
+        }
+        return false;
+    }
+}
+''')
+
+cfg = base / "config/ConfigManager.java"
+cs = cfg.read_text()
+anchor = "            CONFIG.autoBerryMaxActionsPerScan = Math.max(1, Math.min(4, CONFIG.autoBerryMaxActionsPerScan));"
+if "CONFIG.autoDropItems == null" not in cs:
+    cs = cs.replace(anchor, anchor + """
+            CONFIG.autoDropDelayMs = Math.max(100, Math.min(2000, CONFIG.autoDropDelayMs));
+            if (CONFIG.autoDropItems == null) CONFIG.autoDropItems = new ArrayList<>();
+            CONFIG.autoDropItems.removeIf(item -> item == null || item.isBlank());
+            if (CONFIG.autoDropItems.size() > 100) CONFIG.autoDropItems = new ArrayList<>(CONFIG.autoDropItems.subList(0, 100));""")
+cfg.write_text(cs)
+
 ui = base / "gui/MainScreen.java"
 s = ui.read_text()
 
