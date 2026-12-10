@@ -107,6 +107,8 @@ client_file.write_text(s)
 # Farm menu becomes a category hub; each feature gets its own settings page.
 ui = base / "gui/MainScreen.java"
 s = ui.read_text()
+if "import net.minecraft.class_342;" not in s:
+    s = s.replace("import net.minecraft.class_2561;", "import net.minecraft.class_2561;\\nimport net.minecraft.class_342;")
 if "private class_342 dropInput;" not in s:
     s = s.replace("    private String profileNotice = \"\";", "    private String profileNotice = \"\";\n    private class_342 dropInput;\n    private int dropListScroll;")
 s = s.replace("private static final int PANEL_W = 390;", "private static final int PANEL_W = 520;")
