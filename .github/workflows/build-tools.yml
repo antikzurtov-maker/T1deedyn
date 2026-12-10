@@ -40,6 +40,7 @@ jobs:
           python3 patches/add-berry-feature.py
           python3 patches/ensure-berry-config.py
           bash patches/apply-improvements.sh
+          python3 patches/branding-hud-layout.py
 
       - name: Build mod
         working-directory: T1deedynToolsBuild
