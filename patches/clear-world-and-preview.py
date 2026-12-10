@@ -4,8 +4,8 @@ root = Path("T1deedynToolsBuild/src/main/java/com/t1deedyn/tools")
 ui = root / "gui/MainScreen.java"
 s = ui.read_text()
 # Keep the world completely clear: remove the remaining legacy translucent full-screen fill.
-s = s.replace("        context.fill(0, 0, width, height, 0x9905000B);\\n", "")
-s = s.replace("        context.fill(0, 0, width, height, 0x4205000B);\\n", "")
+s = s.replace("        context.fill(0, 0, width, height, 0x9905000B);\n", "")
+s = s.replace("        context.fill(0, 0, width, height, 0x4205000B);\n", "")
 # The older UI uses a different version string than the Stage 13 preview.
 old = '        context.drawText(textRenderer, "Minecraft 1.21.0  •  Fabric", panelX + 220, panelY + 18, 0xFF9B91A8, false);'
 new = old + '''
