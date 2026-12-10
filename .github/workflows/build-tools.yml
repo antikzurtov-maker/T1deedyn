@@ -5,7 +5,8 @@ on:
     branches:
       - t1deedyn-tools-stage13-build
     paths:
-      - T1deedynTools-Stage13-build-input.zip
+      - build-input.part*.b64
+      - .github/workflows/build-tools.yml
 
 jobs:
   build:
@@ -25,10 +26,15 @@ jobs:
         with:
           gradle-version: '8.8'
 
-      - name: Extract T1deedyn Tools source
+      - name: Reassemble source archive
         run: |
-          unzip -q T1deedynTools-Stage13-build-input.zip -d T1deedynToolsBuild
+          cat build-input.part*.b64 > source.tar.gz.b64
+          base64 --decode source.tar.gz.b64 > source.tar.gz
+          gzip -t source.tar.gz
+          mkdir -p T1deedynToolsBuild
+          tar -xzf source.tar.gz -C T1deedynToolsBuild
           test -f T1deedynToolsBuild/build.gradle
+          test -f T1deedynToolsBuild/src/main/resources/fabric.mod.json
 
       - name: Build mod
         working-directory: T1deedynToolsBuild
