@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "shulkerpreview",
+  "version": "${version}",
+  "name": "ShulkerPreview",
+  "description": "Client-side shulker contents preview with a custom tooltip for Minecraft 1.21.0.",
+  "authors": ["T1deedyn"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.t1deedyn.shulkerpreview.ShulkerPreviewClient"]
+  },
+  "mixins": ["shulkerpreview.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "1.21",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

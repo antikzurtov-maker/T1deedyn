@@ -1,0 +1,32 @@
+name: Build ShulkerPreview
+on:
+  push:
+    branches:
+      - shulkerpreview/fabric-1.21.0
+    paths:
+      - 'ShulkerPreview/**'
+      - '.github/workflows/shulkerpreview.yml'
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+      - name: Build ShulkerPreview
+        working-directory: ShulkerPreview
+        run: |
+          gradle build --no-daemon
+          find build/libs -maxdepth 1 -type f -name 'shulkerpreview-*.jar' ! -name '*-sources.jar' -exec cp {} build/libs/ShulkerPreview.jar \;
+      - name: Upload test JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShulkerPreview-Minecraft-1.21.0
+          path: ShulkerPreview/build/libs/ShulkerPreview.jar
+          if-no-files-found: error

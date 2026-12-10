@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "dev.t1deedyn.shulkerpreview.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "HandledScreenAccessor",
+    "HandledScreenTooltipMixin",
+    "HandledScreenRenderMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
