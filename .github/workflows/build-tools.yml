@@ -1,0 +1,42 @@
+name: Build T1deedyn Tools
+
+on:
+  push:
+    branches:
+      - t1deedyn-tools-stage13-build
+    paths:
+      - T1deedynTools-Stage13-build-input.zip
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle 8.8
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+
+      - name: Extract T1deedyn Tools source
+        run: |
+          unzip -q T1deedyn-Tools-Stage13-build-input.zip -d T1deedynToolsBuild
+          test -f T1deedynToolsBuild/build.gradle
+
+      - name: Build mod
+        working-directory: T1deedynToolsBuild
+        run: gradle build --stacktrace
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: T1deedynTools-Stage13-${{ github.sha }}
+          path: T1deedynToolsBuild/build/libs/*.jar
+          if-no-files-found: error
