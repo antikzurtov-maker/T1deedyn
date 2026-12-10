@@ -42,6 +42,7 @@ jobs:
           bash patches/apply-improvements.sh
           python3 patches/branding-hud-layout.py
           python3 patches/clear-world-and-preview.py
+          python3 patches/fix-x-and-hud-title.py
 
       - name: Build mod
         working-directory: T1deedynToolsBuild
