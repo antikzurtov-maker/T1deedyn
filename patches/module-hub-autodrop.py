@@ -320,7 +320,7 @@ client.write_text(cs)
 # AutoDrop safety: only explicit allowlist, only player inventory, no GUI/container and one stack per delay.
 drop = base / "modules/AutoDrop.java"
 ds = drop.read_text()
-ds = ds.replace('Map.entry("палка", "minecraft:stick"),', 'Map.entry("палка", "minecraft:stick"),\n        Map.entry("камни", "minecraft:stone"),\n        Map.entry("булыжники", "minecraft:cobblestone"),\n        Map.entry("земля", "minecraft:dirt"),\n        Map.entry("грязь", "minecraft:dirt"),\n        Map.entry("песчинки", "minecraft:sand"),\n        Map.entry("глина", "minecraft:clay_ball"),\n        Map.entry("листва", "minecraft:oak_leaves"),\n        Map.entry("саженец дуба", "minecraft:oak_sapling"),\n        Map.entry("семена", "minecraft:wheat_seeds"),')
+ds = ds.replace('Map.entry("палка", "minecraft:stick"),', 'Map.entry("палка", "minecraft:stick"),\\n        Map.entry("камни", "minecraft:stone"),\\n        Map.entry("булыжники", "minecraft:cobblestone"),\\n        Map.entry("грязь", "minecraft:dirt"),\\n        Map.entry("песчинки", "minecraft:sand"),\\n        Map.entry("листва", "minecraft:oak_leaves"),\\n        Map.entry("саженец дуба", "minecraft:oak_sapling"),')
 drop.write_text(ds)
 
 # Localized module label and metadata.
