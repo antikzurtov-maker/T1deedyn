@@ -256,4 +256,33 @@ if lang.exists():
     data["key.t1deedyntools.toggle_drop"] = "Переключить автодроп"
     lang.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
 
+# HUD title and module list use the requested centered heading.
+hud = base / "hud/TimerHud.java"
+hs = hud.read_text()
+if 'LINES[lineCount] = "Автодроп";' not in hs:
+    anchor = "        for (TimerEntry timer : config.timers) {"
+    hs = hs.replace(anchor, """        if (config.autoDropEnabled && lineCount < max) {
+            LINES[lineCount] = "Автодроп";
+            COLORS[lineCount++] = 0xFFFFB36B;
+        }
+""" + anchor)
+hs = hs.replace('"PvE_BoTiK  /  BINDS"', '"ХУЙНЮШКИ"')
+hs = hs.replace('"Нет активных таймеров"', '"Нет активных функций"')
+hs = hs.replace('''        context.drawText(client.textRenderer, "ХУЙНЮШКИ", x + 7, y + 6, 0xFFE9DDFB, false);''', '''        String hudTitle = "ХУЙНЮШКИ";
+        int hudTitleWidth = client.textRenderer.getWidth(hudTitle);
+        context.drawText(client.textRenderer, hudTitle, x + Math.max(7, (174 - hudTitleWidth) / 2), y + 6, 0xFFE9DDFB, false);''')
+hud.write_text(hs)
+
+# Sanitize the allowlist after loading old or partially written configuration.
+cfg = base / "config/ConfigManager.java"
+cs = cfg.read_text()
+anchor = "            CONFIG.autoBerryMaxActionsPerScan = Math.max(1, Math.min(4, CONFIG.autoBerryMaxActionsPerScan));"
+if "CONFIG.autoDropItems == null" not in cs:
+    cs = cs.replace(anchor, anchor + """
+            CONFIG.autoDropDelayMs = Math.max(100, Math.min(2000, CONFIG.autoDropDelayMs));
+            if (CONFIG.autoDropItems == null) CONFIG.autoDropItems = new ArrayList<>();
+            CONFIG.autoDropItems.removeIf(item -> item == null || item.isBlank());
+            if (CONFIG.autoDropItems.size() > 100) CONFIG.autoDropItems = new ArrayList<>(CONFIG.autoDropItems.subList(0, 100));""")
+cfg.write_text(cs)
+
 print("Rebuilt Farm hub with separate module pages and safe allowlist AutoDrop UI.")
