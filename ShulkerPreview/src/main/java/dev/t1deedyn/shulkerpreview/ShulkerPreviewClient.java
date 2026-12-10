@@ -99,44 +99,63 @@ public final class ShulkerPreviewClient implements ClientModInitializer {
 
         String auctionPrice = findAuctionPrice(hovered);
         int panelHeight = auctionPrice == null ? PANEL_HEIGHT : PANEL_HEIGHT_WITH_PRICE;
-
         DefaultedList<ItemStack> contents = DefaultedList.ofSize(27, ItemStack.EMPTY);
         container.copyTo(contents);
 
+        int screenWidth = client.getWindow().getScaledWidth();
+        int screenHeight = client.getWindow().getScaledHeight();
         int x = mouseX + 18;
         int y = mouseY + 12;
-        if (x + PANEL_WIDTH > client.getWindow().getScaledWidth() - 4) x = mouseX - PANEL_WIDTH - 14;
-        if (y + panelHeight > client.getWindow().getScaledHeight() - 4) y = mouseY - panelHeight - 12;
-        x = Math.max(4, Math.min(x, client.getWindow().getScaledWidth() - PANEL_WIDTH - 4));
-        y = Math.max(4, Math.min(y, client.getWindow().getScaledHeight() - panelHeight - 4));
+        if (x + PANEL_WIDTH > screenWidth - 4) x = mouseX - PANEL_WIDTH - 14;
+        if (y + panelHeight > screenHeight - 4) y = mouseY - panelHeight - 12;
 
-        drawPanel(context, x, y, PANEL_WIDTH, panelHeight);
-        context.drawText(client.textRenderer, Text.literal("СОДЕРЖИМОЕ ШАЛКЕРА")
-                .styled(style -> style.withColor(0xE9E2FF).withBold(true)), x + 9, y + 7, 0xFFFFFF, false);
-        context.fill(x + 8, y + 20, x + PANEL_WIDTH - 8, y + 21, 0xFF7658D6);
+        // Clamp against the actual viewport. The panel stays fully visible even
+        // when the cursor is close to any screen edge.
+        int maxX = Math.max(4, screenWidth - PANEL_WIDTH - 4);
+        int maxY = Math.max(4, screenHeight - panelHeight - 4);
+        x = Math.max(4, Math.min(x, maxX));
+        y = Math.max(4, Math.min(y, maxY));
 
-        for (int index = 0; index < 27; index++) {
-            int column = index % 9;
-            int row = index / 9;
-            int itemX = x + 9 + column * 18;
-            int itemY = y + 27 + row * 18;
-            context.fill(itemX, itemY, itemX + 17, itemY + 17, 0xFF29233A);
-            ItemStack item = contents.get(index);
-            if (!item.isEmpty()) {
-                context.drawItem(item, itemX, itemY);
-                context.drawItemInSlot(client.textRenderer, item, itemX, itemY);
+        // HandledScreen draws slots, item stacks, stack counts and vanilla
+        // tooltips before its render() method returns. Use a dedicated high Z
+        // plane so none of those earlier GUI elements can cover the preview.
+        context.getMatrices().push();
+        try {
+            context.getMatrices().translate(0.0, 0.0, 1000.0);
+
+            // Opaque panel and border are drawn first on the elevated plane.
+            drawPanel(context, x, y, PANEL_WIDTH, panelHeight);
+            context.drawText(client.textRenderer, Text.literal("СОДЕРЖИМОЕ ШАЛКЕРА")
+                    .styled(style -> style.withColor(0xE9E2FF).withBold(true)),
+                    x + 9, y + 7, 0xFFFFFF, false);
+            context.fill(x + 8, y + 20, x + PANEL_WIDTH - 8, y + 21, 0xFF7658D6);
+
+            // Draw item backgrounds, icons and stack counts after the panel.
+            for (int index = 0; index < 27; index++) {
+                int column = index % 9;
+                int row = index / 9;
+                int itemX = x + 9 + column * 18;
+                int itemY = y + 27 + row * 18;
+                context.fill(itemX, itemY, itemX + 17, itemY + 17, 0xFF29233A);
+                ItemStack item = contents.get(index);
+                if (!item.isEmpty()) {
+                    context.drawItem(item, itemX, itemY);
+                    context.drawItemInSlot(client.textRenderer, item, itemX, itemY);
+                }
             }
-        }
 
-        if (auctionPrice != null) {
-            context.fill(x + 8, y + 98, x + PANEL_WIDTH - 8, y + 99, 0xFF594879);
-            context.drawText(client.textRenderer, Text.literal("ЦЕНА ЛОТА")
-                    .styled(style -> style.withColor(0xBBA9E8).withBold(true)),
-                    x + 9, y + 103, 0xFFFFFFFF, false);
-            String visiblePrice = client.textRenderer.trimToWidth(auctionPrice, PANEL_WIDTH - 18);
-            context.drawText(client.textRenderer, Text.literal(visiblePrice)
-                    .styled(style -> style.withColor(0x72E6A0).withBold(true)),
-                    x + 9, y + 114, 0xFFFFFFFF, false);
+            if (auctionPrice != null) {
+                context.fill(x + 8, y + 98, x + PANEL_WIDTH - 8, y + 99, 0xFF594879);
+                context.drawText(client.textRenderer, Text.literal("ЦЕНА ЛОТА")
+                        .styled(style -> style.withColor(0xBBA9E8).withBold(true)),
+                        x + 9, y + 103, 0xFFFFFFFF, false);
+                String visiblePrice = client.textRenderer.trimToWidth(auctionPrice, PANEL_WIDTH - 18);
+                context.drawText(client.textRenderer, Text.literal(visiblePrice)
+                        .styled(style -> style.withColor(0x72E6A0).withBold(true)),
+                        x + 9, y + 114, 0xFFFFFFFF, false);
+            }
+        } finally {
+            context.getMatrices().pop();
         }
     }
 
