@@ -27,7 +27,7 @@ jobs:
 
       - name: Extract T1deedyn Tools source
         run: |
-          unzip -q T1deedyn-Tools-Stage13-build-input.zip -d T1deedynToolsBuild
+          unzip -q T1deedynTools-Stage13-build-input.zip -d T1deedynToolsBuild
           test -f T1deedynToolsBuild/build.gradle
 
       - name: Build mod
