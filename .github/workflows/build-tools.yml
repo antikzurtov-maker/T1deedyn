@@ -38,6 +38,7 @@ jobs:
           test -f T1deedynToolsBuild/src/main/resources/fabric.mod.json
           mkdir -p T1deedynToolsBuild/src/main/java/com/t1deedyn/tools/client
           python3 patches/add-berry-feature.py
+          python3 patches/ensure-berry-config.py
           bash patches/apply-improvements.sh
 
       - name: Build mod
