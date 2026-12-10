@@ -9,7 +9,6 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
-import net.minecraft.util.Identifier;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ContainerComponent;
@@ -30,7 +29,6 @@ public final class ShulkerPreviewClient implements ClientModInitializer {
     private static final int PANEL_WIDTH = 184;
     private static final int PANEL_HEIGHT = 101;
     private static final int PANEL_HEIGHT_WITH_PRICE = 126;
-    private static final KeyBinding.Category KEY_CATEGORY = KeyBinding.Category.create(Identifier.of("shulkerpreview", "main"));
     private static KeyBinding toggleKey;
 
     @Override
@@ -39,7 +37,7 @@ public final class ShulkerPreviewClient implements ClientModInitializer {
                 "key.shulkerpreview.toggle",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_J,
-                KEY_CATEGORY
+                "key.category.shulkerpreview.main"
         ));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (toggleKey.wasPressed()) {
