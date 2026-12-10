@@ -24,7 +24,7 @@ import java.util.Locale;
 
 import org.lwjgl.glfw.GLFW;
 
-// Client-only preview renderer for shulker inventory and auction listings in 1.21.0.
+// Client-only preview renderer for shulker inventory and auction listings in 1.21.0; configurable keybinding.
 public final class ShulkerPreviewClient implements ClientModInitializer {
     private static boolean enabled = true;
     private static final int PANEL_WIDTH = 184;
