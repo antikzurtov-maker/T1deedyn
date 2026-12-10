@@ -68,9 +68,8 @@ public final class ShulkerPreviewClient implements ClientModInitializer {
         if (y + PANEL_HEIGHT > client.getWindow().getScaledHeight() - 4) y = mouseY - PANEL_HEIGHT - 12;
         x = Math.max(4, x);
         y = Math.max(4, y);
-        int height = PANEL_HEIGHT;
 
-        drawPanel(context, x, y, PANEL_WIDTH, height);
+        drawPanel(context, x, y, PANEL_WIDTH, PANEL_HEIGHT);
         context.drawText(client.textRenderer, Text.literal("СОДЕРЖИМОЕ ШАЛКЕРА")
                 .styled(style -> style.withColor(0xE9E2FF).withBold(true)), x + 9, y + 7, 0xFFFFFF, false);
         context.fill(x + 8, y + 20, x + PANEL_WIDTH - 8, y + 21, 0xFF7658D6);
@@ -88,16 +87,14 @@ public final class ShulkerPreviewClient implements ClientModInitializer {
             }
         }
 
-        if (!prices.isEmpty()) {
-            context.fill(x + 8, y + 83, x + PANEL_WIDTH - 8, y + 84, 0x665B4B7C);
-            String priceLine = prices.isEmpty() ? "не найдена в описании" : stripPriceLabel(prices.get(0));
-            if (client.textRenderer.getWidth(priceLine) > PANEL_WIDTH - 20) {
-                priceLine = client.textRenderer.trimToWidth(priceLine, PANEL_WIDTH - 22);
-            }
-            context.drawText(client.textRenderer, Text.literal("Цена: ").styled(s -> s.withColor(0xB9A7E8))
-                    .append(Text.literal(priceLine).styled(s -> s.withColor(prices.isEmpty() ? 0xFF9A76 : 0xFFD66E))),
-                    x + 9, y + 91, 0xFFFFFF, false);
+        context.fill(x + 8, y + 83, x + PANEL_WIDTH - 8, y + 84, 0x665B4B7C);
+        String priceLine = prices.isEmpty() ? "не найдена в описании" : stripPriceLabel(prices.get(0));
+        if (client.textRenderer.getWidth(priceLine) > PANEL_WIDTH - 20) {
+            priceLine = client.textRenderer.trimToWidth(priceLine, PANEL_WIDTH - 22);
         }
+        context.drawText(client.textRenderer, Text.literal("Цена: ").styled(s -> s.withColor(0xB9A7E8))
+                .append(Text.literal(priceLine).styled(s -> s.withColor(prices.isEmpty() ? 0xFF9A76 : 0xFFD66E))),
+                x + 9, y + 91, 0xFFFFFF, false);
     }
 
     private static void drawPanel(DrawContext context, int x, int y, int width, int height) {
@@ -107,7 +104,11 @@ public final class ShulkerPreviewClient implements ClientModInitializer {
         context.fill(x + 2, y + 2, x + width - 2, y + 3, 0xFF4B3B6C);
     }
 
-    private static String stripPriceLabel(String line) {\n        return line.replaceFirst("(?iu)^.*?(?:цена|стоимость|price)\\\\s*[:：-]?\\\\s*", "").trim();\n    }\n\n    private static List<String> findPriceLines(ItemStack stack) {
+    private static String stripPriceLabel(String line) {
+        return line.replaceFirst("(?iu)^.*?(?:цена|стоимость|price)\\s*[:：-]?\\s*", "").trim();
+    }
+
+    private static List<String> findPriceLines(ItemStack stack) {
         LoreComponent lore = stack.get(DataComponentTypes.LORE);
         if (lore == null) return List.of();
         List<String> result = new ArrayList<>();
