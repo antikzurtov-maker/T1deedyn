@@ -2,10 +2,14 @@ package dev.t1deedyn.shulkerpreview;
 
 import dev.t1deedyn.shulkerpreview.mixin.HandledScreenAccessor;
 import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.block.ShulkerBoxBlock;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import net.minecraft.util.Identifier;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ContainerComponent;
@@ -18,19 +22,28 @@ import net.minecraft.util.collection.DefaultedList;
 
 import java.util.Locale;
 
+import org.lwjgl.glfw.GLFW;
+
 // Client-only preview renderer for shulker inventory and auction listings in 1.21.0.
 public final class ShulkerPreviewClient implements ClientModInitializer {
     private static boolean enabled = true;
     private static final int PANEL_WIDTH = 184;
     private static final int PANEL_HEIGHT = 101;
     private static final int PANEL_HEIGHT_WITH_PRICE = 126;
+    private static final KeyBinding.Category KEY_CATEGORY = KeyBinding.Category.create(Identifier.of("shulkerpreview", "main"));
+    private static KeyBinding toggleKey;
 
     @Override
     public void onInitializeClient() {
-        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
-            if (screen instanceof HandledScreen<?> handledScreen) {
-                ScreenEvents.afterRender(screen).register((renderedScreen, context, mouseX, mouseY, tickDelta) ->
-                        renderPreview(client, handledScreen, context, mouseX, mouseY));
+        toggleKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.shulkerpreview.toggle",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_J,
+                KEY_CATEGORY
+        ));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (toggleKey.wasPressed()) {
+                toggle();
             }
         });
     }
@@ -75,7 +88,7 @@ public final class ShulkerPreviewClient implements ClientModInitializer {
         return null;
     }
 
-    private static void renderPreview(MinecraftClient client, HandledScreen<?> screen,
+    public static void renderPreview(MinecraftClient client, HandledScreen<?> screen,
                                      DrawContext context, int mouseX, int mouseY) {
         if (!enabled || client.player == null) return;
         Slot slot = ((HandledScreenAccessor) screen).shulkerpreview$getFocusedSlot();
