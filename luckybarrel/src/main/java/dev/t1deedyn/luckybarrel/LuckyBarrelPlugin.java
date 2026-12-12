@@ -397,8 +397,13 @@ public final class LuckyBarrelPlugin extends JavaPlugin implements Listener, Com
     private void savePending(UUID id, List<ItemStack> items) {
         if (items == null || items.isEmpty()) return;
         String path = "pending." + id.toString();
-        List<ItemStack> existing = getConfig().getItemStackList(path);
-        List<ItemStack> combined = existing == null ? new ArrayList<ItemStack>() : cloneItems(existing);
+        List<?> existing = getConfig().getList(path);
+        List<ItemStack> combined = new ArrayList<ItemStack>();
+        if (existing != null) {
+            for (Object value : existing) {
+                if (value instanceof ItemStack) combined.add(((ItemStack) value).clone());
+            }
+        }
         combined.addAll(cloneItems(items));
         getConfig().set(path, combined);
         saveConfig();
