@@ -1,0 +1,40 @@
+name: LuckyBarrel Paper 1.16.5
+
+on:
+  push:
+    branches:
+      - feature/luckybarrel-paper-1.16.5
+    paths:
+      - 'luckybarrel/**'
+      - '.github/workflows/luckybarrel.yml'
+  pull_request:
+    paths:
+      - 'luckybarrel/**'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
+      - name: Set up Java 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '7.6.4'
+      - name: Build plugin
+        working-directory: luckybarrel
+        run: gradle clean build
+      - name: Upload plugin JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: LuckyBarrel-Paper-1.16.5
+          path: luckybarrel/build/libs/*.jar
+          if-no-files-found: error
