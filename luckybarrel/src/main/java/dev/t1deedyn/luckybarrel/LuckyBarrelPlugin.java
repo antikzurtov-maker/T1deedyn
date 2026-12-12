@@ -367,7 +367,10 @@ public final class LuckyBarrelPlugin extends JavaPlugin implements Listener, Com
             returnItems((Player) event.getPlayer(), collectInput(session.inventory));
         }
         sessions.remove(id);
-        event.getPlayer().playSound(event.getPlayer().getLocation(), Sound.BLOCK_BARREL_CLOSE, 0.7f, 1.1f);
+        if (event.getPlayer() instanceof Player) {
+            Player closingPlayer = (Player) event.getPlayer();
+            closingPlayer.playSound(closingPlayer.getLocation(), Sound.BLOCK_BARREL_CLOSE, 0.7f, 1.1f);
+        }
     }
 
     @EventHandler
