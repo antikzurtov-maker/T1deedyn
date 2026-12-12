@@ -25,3 +25,6 @@ The multiplier is a visual result only. Submitted items are temporarily stored b
 
 ## Installation
 Copy the JAR from `build/libs` into the server's `plugins` folder and restart Paper 1.16.5.
+
+
+Build status: compiled by the repository GitHub Actions workflow on pushes to this feature branch.
