@@ -33,3 +33,5 @@ jobs:
           name: LuckyBarrel-Paper-1.16.5
           path: luckybarrel/build/libs/*.jar
           if-no-files-found: error
+
+# Rebuild against the latest feature branch commit after each workflow revision.
