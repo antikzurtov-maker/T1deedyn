@@ -52,6 +52,11 @@ public final class LuckyBarrelPlugin extends JavaPlugin implements Listener, Com
         saveDefaultConfig();
         loadBarrel();
         Bukkit.getPluginManager().registerEvents(this, this);
+        for (final Player online : Bukkit.getOnlinePlayers()) {
+            new BukkitRunnable() {
+                @Override public void run() { restorePending(online); }
+            }.runTaskLater(this, 20L);
+        }
         getCommand("roulette").setExecutor(this);
         getCommand("luckybarrel").setExecutor(this);
         getLogger().info("LuckyBarrel enabled for Paper 1.16.5.");
@@ -380,18 +385,21 @@ public final class LuckyBarrelPlugin extends JavaPlugin implements Listener, Com
     public void onJoin(PlayerJoinEvent event) {
         final Player player = event.getPlayer();
         new BukkitRunnable() {
-            @Override public void run() {
-                String path = "pending." + player.getUniqueId().toString();
-                List<?> raw = getConfig().getList(path);
-                if (raw == null || raw.isEmpty()) return;
-                List<ItemStack> items = new ArrayList<ItemStack>();
-                for (Object value : raw) if (value instanceof ItemStack) items.add(((ItemStack) value).clone());
-                getConfig().set(path, null);
-                saveConfig();
-                returnItems(player, items);
-                player.sendMessage(PREFIX + ChatColor.GREEN + "Твои предметы из незавершённой анимации возвращены.");
-            }
+            @Override public void run() { restorePending(player); }
         }.runTaskLater(this, 20L);
+    }
+
+    private void restorePending(Player player) {
+        if (!player.isOnline()) return;
+        String path = "pending." + player.getUniqueId().toString();
+        List<?> raw = getConfig().getList(path);
+        if (raw == null || raw.isEmpty()) return;
+        List<ItemStack> items = new ArrayList<ItemStack>();
+        for (Object value : raw) if (value instanceof ItemStack) items.add(((ItemStack) value).clone());
+        getConfig().set(path, null);
+        saveConfig();
+        returnItems(player, items);
+        player.sendMessage(PREFIX + ChatColor.GREEN + "Твои предметы из незавершённой анимации возвращены.");
     }
 
     private void savePending(UUID id, List<ItemStack> items) {
