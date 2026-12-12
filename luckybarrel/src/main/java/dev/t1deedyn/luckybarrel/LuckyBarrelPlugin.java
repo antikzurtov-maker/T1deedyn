@@ -16,6 +16,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
@@ -154,7 +155,8 @@ public final class LuckyBarrelPlugin extends JavaPlugin implements Listener, Com
 
     @EventHandler
     public void onBarrelInteract(PlayerInteractEvent event) {
-        if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getClickedBlock() == null || barrelLocation == null) return;
+        if (event.getHand() != EquipmentSlot.HAND || event.getAction() != Action.RIGHT_CLICK_BLOCK
+                || event.getClickedBlock() == null || barrelLocation == null) return;
         if (!event.getClickedBlock().getLocation().equals(barrelLocation)) return;
         event.setCancelled(true);
         openMenu(event.getPlayer());
@@ -292,7 +294,7 @@ public final class LuckyBarrelPlugin extends JavaPlugin implements Listener, Com
                         35, 0.7, 0.8, 0.7, 0.05);
             }
         } else {
-            session.inventory.setItem(22, named(Material.NETHER_STAR,
+            session.inventory.setItem(31, named(Material.NETHER_STAR,
                     ChatColor.GOLD + "Результат: x" + formatMultiplier(multiplier),
                     ChatColor.GRAY + "Это визуальный результат. Предметы возвращены."));
             player.sendTitle(ChatColor.LIGHT_PURPLE + "x" + formatMultiplier(multiplier),
@@ -315,7 +317,7 @@ public final class LuckyBarrelPlugin extends JavaPlugin implements Listener, Com
             @Override public void run() {
                 if (sessions.get(player.getUniqueId()) == session && player.isOnline()) {
                     clearInput(session.inventory);
-                    session.inventory.setItem(22, named(Material.PAPER, ChatColor.GRAY + "Предметы возвращены"));
+                    session.inventory.setItem(31, named(Material.PURPLE_STAINED_GLASS_PANE, " "));
                     session.finished = false;
                 }
             }
