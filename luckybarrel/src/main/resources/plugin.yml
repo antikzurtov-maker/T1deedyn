@@ -1,0 +1,18 @@
+name: LuckyBarrel
+version: 1.0.0
+main: dev.t1deedyn.luckybarrel.LuckyBarrelPlugin
+api-version: 1.16
+author: T1deedyn
+description: Animated decorative barrel roulette for Paper 1.16.5
+commands:
+  roulette:
+    description: Open the LuckyBarrel menu
+    usage: /roulette
+  luckybarrel:
+    description: Manage the LuckyBarrel
+    usage: /luckybarrel <set|remove|reload|info>
+    aliases: [lb]
+permissions:
+  luckybarrel.admin:
+    description: Allows managing LuckyBarrel
+    default: op
