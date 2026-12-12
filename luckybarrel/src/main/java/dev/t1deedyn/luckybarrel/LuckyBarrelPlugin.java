@@ -61,8 +61,9 @@ public final class LuckyBarrelPlugin extends JavaPlugin implements Listener, Com
     public void onDisable() {
         for (Map.Entry<UUID, Session> entry : sessions.entrySet()) {
             Session session = entry.getValue();
-            List<ItemStack> pending = session.busy && session.originalItems != null
-                    ? cloneItems(session.originalItems) : collectInput(session.inventory);
+            List<ItemStack> pending = session.finished ? Collections.<ItemStack>emptyList()
+                    : (session.busy && session.originalItems != null
+                    ? cloneItems(session.originalItems) : collectInput(session.inventory));
             if (!pending.isEmpty()) savePending(entry.getKey(), pending);
         }
         sessions.clear();
@@ -156,7 +157,11 @@ public final class LuckyBarrelPlugin extends JavaPlugin implements Listener, Com
 
     private void openMenu(Player player) {
         Session old = sessions.remove(player.getUniqueId());
-        if (old != null && !old.busy) returnItems(player, collectInput(old.inventory));
+        if (old != null) {
+            if (old.busy && old.originalItems != null) returnItems(player, old.originalItems);
+            else if (!old.finished) returnItems(player, collectInput(old.inventory));
+            old.finished = true;
+        }
         MenuHolder holder = new MenuHolder();
         Inventory inventory = Bukkit.createInventory(holder, 54, ChatColor.DARK_PURPLE + "✦ Lucky Barrel ✦");
         holder.inventory = inventory;
@@ -202,7 +207,7 @@ public final class LuckyBarrelPlugin extends JavaPlugin implements Listener, Com
                 event.setCancelled(true);
             } else {
                 Session session = sessions.get(event.getWhoClicked().getUniqueId());
-                if (session == null || session.busy) event.setCancelled(true);
+                if (session == null || session.busy || session.finished) event.setCancelled(true);
             }
         } else if (event.isShiftClick()) {
             event.setCancelled(true);
@@ -306,7 +311,7 @@ public final class LuckyBarrelPlugin extends JavaPlugin implements Listener, Com
                 if (sessions.get(player.getUniqueId()) == session && player.isOnline()) {
                     clearInput(session.inventory);
                     session.inventory.setItem(22, named(Material.PAPER, ChatColor.GRAY + "Предметы возвращены"));
-                    session.finished = true;
+                    session.finished = false;
                 }
             }
         }.runTaskLater(this, 50L);
@@ -350,7 +355,7 @@ public final class LuckyBarrelPlugin extends JavaPlugin implements Listener, Com
         Session session = sessions.get(id);
         if (session == null || session.inventory != event.getInventory()) return;
         if (session.busy && session.originalItems != null) {
-            savePending(id, cloneItems(session.originalItems));
+            returnItems((Player) event.getPlayer(), session.originalItems);
             session.originalItems = null;
             session.finished = true;
         } else if (!session.finished) {
